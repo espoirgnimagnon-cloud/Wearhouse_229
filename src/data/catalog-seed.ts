@@ -156,21 +156,18 @@ const BAGGY_CARE: string[] = [
 
 function buildTeeSizes(): ProductSize[] {
   return [
-    { id: "size-s", code: "S", label: "Small", measurements: { chestCm: 100, shoulderCm: 45, lengthCm: 68 }, sortOrder: 1 },
-    { id: "size-m", code: "M", label: "Medium", measurements: { chestCm: 106, shoulderCm: 47, lengthCm: 70 }, sortOrder: 2 },
-    { id: "size-l", code: "L", label: "Large", measurements: { chestCm: 112, shoulderCm: 49, lengthCm: 72 }, sortOrder: 3 },
-    { id: "size-xl", code: "XL", label: "Extra Large", measurements: { chestCm: 118, shoulderCm: 51, lengthCm: 74 }, sortOrder: 4 },
-    { id: "size-xxl", code: "XXL", label: "Double Extra Large", measurements: { chestCm: 124, shoulderCm: 53, lengthCm: 76 }, sortOrder: 5 },
+    { id: "size-l", code: "L", label: "Large", measurements: { chestCm: 112, shoulderCm: 49, lengthCm: 72 }, sortOrder: 1 },
+    { id: "size-xl", code: "XL", label: "Extra Large", measurements: { chestCm: 118, shoulderCm: 51, lengthCm: 74 }, sortOrder: 2 },
+    { id: "size-2xl", code: "2XL", label: "Double Extra Large", measurements: { chestCm: 124, shoulderCm: 53, lengthCm: 76 }, sortOrder: 3 },
   ];
 }
 
 function buildPantsSizes(): ProductSize[] {
   return [
-    { id: "size-38", code: "38", label: "38 (S)", measurements: { waistCm: 76, hipCm: 106, lengthCm: 104 }, sortOrder: 1 },
-    { id: "size-40", code: "40", label: "40 (M)", measurements: { waistCm: 80, hipCm: 110, lengthCm: 106 }, sortOrder: 2 },
-    { id: "size-42", code: "42", label: "42 (L)", measurements: { waistCm: 84, hipCm: 114, lengthCm: 107 }, sortOrder: 3 },
-    { id: "size-44", code: "44", label: "44 (XL)", measurements: { waistCm: 88, hipCm: 118, lengthCm: 108 }, sortOrder: 4 },
-    { id: "size-46", code: "46", label: "46 (XXL)", measurements: { waistCm: 92, hipCm: 122, lengthCm: 109 }, sortOrder: 5 },
+    { id: "size-34", code: "34", label: "34", measurements: { waistCm: 68, hipCm: 98, lengthCm: 102 }, sortOrder: 1 },
+    { id: "size-36", code: "36", label: "36", measurements: { waistCm: 72, hipCm: 102, lengthCm: 103 }, sortOrder: 2 },
+    { id: "size-38", code: "38", label: "38", measurements: { waistCm: 76, hipCm: 106, lengthCm: 104 }, sortOrder: 3 },
+    { id: "size-40", code: "40", label: "40", measurements: { waistCm: 80, hipCm: 110, lengthCm: 106 }, sortOrder: 4 },
   ];
 }
 
@@ -348,7 +345,7 @@ const WEARHOUSE_SPECS: WearhouseSpec[] = [
     colorSlug: "gris-chine-noir",
     colorHex: "#4E5054",
     colorCode: "GRN",
-    stocks: [2, 3, 4, 3, 2],
+    stocks: [4, 3, 2],
     createdAt: "2026-12-20T09:00:00.000Z",
   },
   {
@@ -381,7 +378,7 @@ const WEARHOUSE_SPECS: WearhouseSpec[] = [
     colorSlug: "blanc-noir",
     colorHex: "#F4F5F7",
     colorCode: "BLN",
-    stocks: [2, 4, 4, 3, 1],
+    stocks: [4, 3, 1],
     createdAt: "2026-12-21T09:00:00.000Z",
   },
   {
@@ -414,7 +411,7 @@ const WEARHOUSE_SPECS: WearhouseSpec[] = [
     colorSlug: "bleu-royal-marine",
     colorHex: "#27437B",
     colorCode: "BRM",
-    stocks: [3, 4, 3, 2, 2],
+    stocks: [3, 2, 2],
     createdAt: "2026-12-21T11:00:00.000Z",
   },
   {
@@ -446,7 +443,7 @@ const WEARHOUSE_SPECS: WearhouseSpec[] = [
     colorSlug: "bordeaux-noir",
     colorHex: "#6D262B",
     colorCode: "BDN",
-    stocks: [2, 3, 4, 2, 1],
+    stocks: [4, 2, 1],
     createdAt: "2026-12-22T09:00:00.000Z",
   },
   {
@@ -478,7 +475,7 @@ const WEARHOUSE_SPECS: WearhouseSpec[] = [
     colorSlug: "blanc-vert-sapin",
     colorHex: "#F5F6F4",
     colorCode: "BVS",
-    stocks: [2, 3, 3, 2, 1],
+    stocks: [3, 2, 1],
     createdAt: "2026-12-22T14:00:00.000Z",
   },
   {
@@ -510,7 +507,7 @@ const WEARHOUSE_SPECS: WearhouseSpec[] = [
     colorSlug: "vert-olive-noir",
     colorHex: "#49573D",
     colorCode: "OLN",
-    stocks: [2, 4, 3, 2, 2],
+    stocks: [3, 2, 2],
     createdAt: "2026-12-23T09:00:00.000Z",
   },
   {
@@ -543,7 +540,7 @@ const WEARHOUSE_SPECS: WearhouseSpec[] = [
     colorSlug: "blanc-bandes-noires",
     colorHex: "#F4F5F6",
     colorCode: "BBN",
-    stocks: [2, 3, 4, 3, 2],
+    stocks: [4, 3, 2],
     createdAt: "2026-12-23T15:00:00.000Z",
   },
   {
@@ -576,7 +573,7 @@ const WEARHOUSE_SPECS: WearhouseSpec[] = [
     colorSlug: "camel-tabac",
     colorHex: "#9F7249",
     colorCode: "CAM",
-    stocks: [2, 3, 3, 2, 1],
+    stocks: [2, 3, 3, 2],
     createdAt: "2026-12-24T10:00:00.000Z",
   },
   {
@@ -609,7 +606,7 @@ const WEARHOUSE_SPECS: WearhouseSpec[] = [
     colorSlug: "marine-ecru",
     colorHex: "#1A233A",
     colorCode: "MRE",
-    stocks: [3, 4, 4, 3, 2],
+    stocks: [4, 3, 2],
     createdAt: "2026-12-24T16:00:00.000Z",
   },
 ];

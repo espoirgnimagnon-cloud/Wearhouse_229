@@ -186,7 +186,7 @@ function createEmptyForm(
     hex: "#141311",
     isDefault: true,
   };
-  const initialSizes: ProductSize[] = STANDARD_SIZES.slice(1, 4).map((s) => ({
+  const initialSizes: ProductSize[] = STANDARD_SIZES.slice(0, 3).map((s) => ({
     ...s,
   }));
 
@@ -233,7 +233,7 @@ function productToForm(product: Product): ProductFormState {
       ];
   const sizes = product.sizes.length
     ? product.sizes.map((s) => ({ ...s }))
-    : STANDARD_SIZES.slice(1, 4).map((s) => ({ ...s }));
+    : STANDARD_SIZES.slice(0, 3).map((s) => ({ ...s }));
 
   const variants: VariantDraft[] = product.variants.map((v) => ({
     id: v.id,

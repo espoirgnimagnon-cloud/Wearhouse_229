@@ -142,29 +142,53 @@ function FilterFields({
       </div>
 
       {/* Tailles */}
-      <div className="space-y-2.5 border-t border-border/80 pt-5">
+      <div className="space-y-3 border-t border-border/80 pt-5">
         <p className="mv-eyebrow text-obsidian">Taille</p>
-        <div className="grid grid-cols-3 gap-1.5">
-          {STANDARD_SIZES.map((size) => {
-            const selected = filters.sizeCode === size.code;
-            return (
-              <button
-                key={size.id}
-                type="button"
-                onClick={() =>
-                  onChange({ sizeCode: selected ? "" : size.code })
-                }
-                className={cn(
-                  "flex h-9 items-center justify-center border font-sans text-[11.5px] font-medium transition-colors",
-                  selected
-                    ? "border-obsidian bg-obsidian text-alabaster"
-                    : "border-border bg-ivory text-obsidian hover:border-obsidian/60"
-                )}
-              >
-                {size.code}
-              </button>
-            );
-          })}
+        <div className="space-y-2">
+          <div className="grid grid-cols-3 gap-1.5">
+            {STANDARD_SIZES.filter((size) => !/^\d+$/.test(size.code)).map((size) => {
+              const selected = filters.sizeCode === size.code;
+              return (
+                <button
+                  key={size.id}
+                  type="button"
+                  onClick={() =>
+                    onChange({ sizeCode: selected ? "" : size.code })
+                  }
+                  className={cn(
+                    "flex h-9 items-center justify-center border font-sans text-[11.5px] font-medium transition-colors",
+                    selected
+                      ? "border-obsidian bg-obsidian text-alabaster"
+                      : "border-border bg-ivory text-obsidian hover:border-obsidian/60"
+                  )}
+                >
+                  {size.code}
+                </button>
+              );
+            })}
+          </div>
+          <div className="grid grid-cols-4 gap-1.5">
+            {STANDARD_SIZES.filter((size) => /^\d+$/.test(size.code)).map((size) => {
+              const selected = filters.sizeCode === size.code;
+              return (
+                <button
+                  key={size.id}
+                  type="button"
+                  onClick={() =>
+                    onChange({ sizeCode: selected ? "" : size.code })
+                  }
+                  className={cn(
+                    "flex h-9 items-center justify-center border font-sans text-[11.5px] font-medium transition-colors",
+                    selected
+                      ? "border-obsidian bg-obsidian text-alabaster"
+                      : "border-border bg-ivory text-obsidian hover:border-obsidian/60"
+                  )}
+                >
+                  {size.code}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 

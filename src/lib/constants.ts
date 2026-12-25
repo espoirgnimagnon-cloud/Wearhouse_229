@@ -144,12 +144,13 @@ export const DEFAULT_CATEGORIES: readonly Omit<
 ] as const;
 
 export const STANDARD_SIZES: readonly ProductSize[] = [
-  { id: "size-xs", code: "XS", label: "Extra Small", sortOrder: 1 },
-  { id: "size-s", code: "S", label: "Small", sortOrder: 2 },
-  { id: "size-m", code: "M", label: "Medium", sortOrder: 3 },
-  { id: "size-l", code: "L", label: "Large", sortOrder: 4 },
-  { id: "size-xl", code: "XL", label: "Extra Large", sortOrder: 5 },
-  { id: "size-xxl", code: "XXL", label: "Double Extra Large", sortOrder: 6 },
+  { id: "size-l", code: "L", label: "Large", sortOrder: 1 },
+  { id: "size-xl", code: "XL", label: "Extra Large", sortOrder: 2 },
+  { id: "size-2xl", code: "2XL", label: "Double Extra Large", sortOrder: 3 },
+  { id: "size-34", code: "34", label: "34", sortOrder: 4 },
+  { id: "size-36", code: "36", label: "36", sortOrder: 5 },
+  { id: "size-38", code: "38", label: "38", sortOrder: 6 },
+  { id: "size-40", code: "40", label: "40", sortOrder: 7 },
 ] as const;
 
 /* -------------------------------------------------------------------------- */
