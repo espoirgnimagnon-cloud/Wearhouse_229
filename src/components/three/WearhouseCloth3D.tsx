@@ -130,65 +130,65 @@ function getClothProfile(
   switch (fabricType) {
     case "denim":
       return {
-        halfThickness: isPants ? 0.062 : 0.052,
+        halfThickness: isPants ? 0.056 : 0.048,
         edgeThickness: 0.011,
-        gravity: isPants ? 1.85 : 1.6,
-        damping: 0.956,
-        homeStiffness: isPants ? 0.036 : 0.032,
-        structStiffness: 0.96,
-        shearStiffness: 0.72,
-        bendStiffness: 0.34,
-        breezeStrength: 0.58,
-        shakeStrength: 1.05,
-        normalScale: 0.32,
+        gravity: isPants ? 1.55 : 1.35,
+        damping: 0.925,
+        homeStiffness: isPants ? 0.058 : 0.052,
+        structStiffness: 0.78,
+        shearStiffness: 0.56,
+        bendStiffness: 0.2,
+        breezeStrength: 0.42,
+        shakeStrength: 0.78,
+        normalScale: 0.3,
         sheen: 0.36,
         roughness: 0.9,
       };
     case "silk":
       return {
-        halfThickness: 0.044,
+        halfThickness: 0.042,
         edgeThickness: 0.008,
-        gravity: 1.25,
-        damping: 0.966,
-        homeStiffness: 0.024,
-        structStiffness: 0.92,
-        shearStiffness: 0.54,
-        bendStiffness: 0.16,
-        breezeStrength: 1.15,
-        shakeStrength: 1.38,
+        gravity: 1.1,
+        damping: 0.94,
+        homeStiffness: 0.042,
+        structStiffness: 0.74,
+        shearStiffness: 0.48,
+        bendStiffness: 0.14,
+        breezeStrength: 0.85,
+        shakeStrength: 0.96,
         normalScale: 0.16,
         sheen: 0.78,
         roughness: 0.42,
       };
     case "linen":
       return {
-        halfThickness: 0.048,
+        halfThickness: 0.046,
         edgeThickness: 0.009,
-        gravity: 1.45,
-        damping: 0.962,
-        homeStiffness: 0.028,
-        structStiffness: 0.94,
-        shearStiffness: 0.62,
-        bendStiffness: 0.22,
-        breezeStrength: 0.95,
-        shakeStrength: 1.25,
-        normalScale: 0.3,
+        gravity: 1.25,
+        damping: 0.934,
+        homeStiffness: 0.048,
+        structStiffness: 0.76,
+        shearStiffness: 0.52,
+        bendStiffness: 0.16,
+        breezeStrength: 0.72,
+        shakeStrength: 0.88,
+        normalScale: 0.28,
         sheen: 0.34,
         roughness: 0.91,
       };
     case "wool":
     case "cashmere":
       return {
-        halfThickness: 0.058,
+        halfThickness: 0.054,
         edgeThickness: 0.011,
-        gravity: 1.75,
-        damping: 0.958,
-        homeStiffness: 0.032,
-        structStiffness: 0.95,
-        shearStiffness: 0.68,
-        bendStiffness: 0.28,
-        breezeStrength: 0.68,
-        shakeStrength: 1.12,
+        gravity: 1.5,
+        damping: 0.928,
+        homeStiffness: 0.054,
+        structStiffness: 0.78,
+        shearStiffness: 0.55,
+        bendStiffness: 0.19,
+        breezeStrength: 0.52,
+        shakeStrength: 0.82,
         normalScale: 0.28,
         sheen: 0.72,
         roughness: 0.94,
@@ -196,16 +196,16 @@ function getClothProfile(
     case "cotton":
     default:
       return {
-        halfThickness: isPants ? 0.06 : 0.052,
+        halfThickness: isPants ? 0.054 : 0.048,
         edgeThickness: 0.01,
-        gravity: isPants ? 1.75 : 1.5,
-        damping: 0.962,
-        homeStiffness: 0.028,
-        structStiffness: 0.94,
-        shearStiffness: 0.64,
-        bendStiffness: 0.22,
-        breezeStrength: 0.85,
-        shakeStrength: 1.24,
+        gravity: isPants ? 1.45 : 1.28,
+        damping: 0.932,
+        homeStiffness: 0.05,
+        structStiffness: 0.76,
+        shearStiffness: 0.52,
+        bendStiffness: 0.16,
+        breezeStrength: 0.62,
+        shakeStrength: 0.86,
         normalScale: 0.24,
         sheen: 0.48,
         roughness: 0.92,
@@ -947,11 +947,14 @@ export function WearhouseCloth3D({
   const simRef = useRef({
     elapsed: 0,
     frameIndex: 0,
+    accumulator: 0,
     anchorOffsetX: 0,
     anchorOffsetY: 0,
     shakeEnergy: 0,
     shakePhase: 0,
     shakeDirX: 1,
+    pendingImpulseX: 0,
+    pendingImpulseY: 0,
     lastShakeTrigger: shakeImpulseTrigger,
     lastResetTrigger: resetTrigger,
     camReady: false,
@@ -980,7 +983,7 @@ export function WearhouseCloth3D({
   const ndcRef = useRef(new THREE.Vector2());
   const hitPointRef = useRef(new THREE.Vector3());
 
-  // Déclenchement d'impulsion de secousse (bouton Secouer)
+  // Déclenchement d'impulsion de secousse (bouton Secouer) — borné et anti-empilement
   useEffect(() => {
     const s = simRef.current;
     const c = clothRef.current;
@@ -990,21 +993,11 @@ export function WearhouseCloth3D({
 
     const rm = reducedMotionRef.current ? 0.16 : 1.0;
     const sign = shakeImpulseTrigger % 2 === 0 ? 1 : -1;
-    s.shakeEnergy = Math.min(1.6, s.shakeEnergy + 1.15 * rm);
+    // Cap strict à 1.0 : même en cliquant 20 fois d'affilée, l'amplitude reste contrôlée et réaliste !
+    s.shakeEnergy = Math.min(1.0, Math.max(s.shakeEnergy * 0.55 + 0.68 * rm, 0.72 * rm));
     s.shakeDirX = sign;
-
-    // Impulsion directe dans les vitesses Verlet (effet secousse réelle dans les airs !)
-    for (let n = 0; n < c.nodeCount; n += 1) {
-      const freedom = 1 - c.homeWeight[n] * 0.72;
-      const xN = c.xNorm[n];
-      const hN = c.hNorm[n];
-      const whip = (0.018 + 0.032 * freedom) * profile.shakeStrength * rm;
-      const phase = hN * 4.5 + xN * 2.2;
-      c.prevX[n] -= sign * Math.cos(phase) * whip;
-      c.prevZ[n] -= Math.sin(phase * 1.15) * whip * 1.45;
-      c.prevY[n] += Math.sin(phase * 0.8) * whip * 0.42;
-    }
-  }, [shakeImpulseTrigger, profile.shakeStrength]);
+    s.pendingImpulseX = THREE.MathUtils.clamp(s.pendingImpulseX + sign * 0.011 * rm, -0.016, 0.016);
+  }, [shakeImpulseTrigger]);
 
   // Réinitialisation complète position, inertie et forme
   useEffect(() => {
@@ -1017,11 +1010,17 @@ export function WearhouseCloth3D({
     s.anchorOffsetX = 0;
     s.anchorOffsetY = 0;
     s.shakeEnergy = 0;
+    s.pendingImpulseX = 0;
+    s.pendingImpulseY = 0;
+    s.accumulator = 0;
     for (let n = 0; n < c.nodeCount; n += 1) {
       c.grabWeight[n] = 0;
-      c.prevX[n] = c.posX[n];
-      c.prevY[n] = c.posY[n];
-      c.prevZ[n] = c.posZ[n];
+      c.posX[n] = c.restX[n];
+      c.posY[n] = c.restY[n];
+      c.posZ[n] = c.restZ[n];
+      c.prevX[n] = c.restX[n];
+      c.prevY[n] = c.restY[n];
+      c.prevZ[n] = c.restZ[n];
     }
   }, [resetTrigger]);
 
@@ -1102,36 +1101,36 @@ export function WearhouseCloth3D({
       const rm = reducedMotionRef.current ? 0.18 : 1.0;
 
       if (mode === "move") {
-        // Le point attrapé suit la main immédiatement ; tout le reste du tissu pend & suit avec inertie !
-        const maxMoveX = Math.max(c.bounds.width * 1.15, 0.95);
-        const maxMoveY = Math.max(c.bounds.height * 0.65, 0.62);
-        s.anchorOffsetX = THREE.MathUtils.clamp(s.anchorOffsetX + dx * 0.42, -maxMoveX, maxMoveX);
-        s.anchorOffsetY = THREE.MathUtils.clamp(s.anchorOffsetY + dy * 0.42, -0.25, maxMoveY);
+        // Déplacement doux borné (évite tout étirement explosif sur souris 1000Hz)
+        const sDx = THREE.MathUtils.clamp(dx, -0.06, 0.06);
+        const sDy = THREE.MathUtils.clamp(dy, -0.06, 0.06);
+        const sDz = THREE.MathUtils.clamp(dz, -0.04, 0.04);
+        const maxMoveX = Math.max(c.bounds.width * 0.72, 0.65);
+        const maxMoveY = Math.max(c.bounds.height * 0.42, 0.42);
+        s.anchorOffsetX = THREE.MathUtils.clamp(s.anchorOffsetX + sDx * 0.48, -maxMoveX, maxMoveX);
+        s.anchorOffsetY = THREE.MathUtils.clamp(s.anchorOffsetY + sDy * 0.48, -0.18, maxMoveY);
 
         for (let n = 0; n < c.nodeCount; n += 1) {
           const gw = c.grabWeight[n];
-          if (gw > 0.005) {
-            c.posX[n] += dx * gw;
-            c.posY[n] += dy * gw;
-            c.posZ[n] += dz * gw * 0.6;
+          if (gw > 0.01) {
+            c.posX[n] += sDx * gw * 0.62;
+            c.posY[n] += sDy * gw * 0.62;
+            c.posZ[n] += sDz * gw * 0.25;
           }
         }
 
-        if (g.smoothedSpeed > 1.3) {
-          s.shakeEnergy = Math.min(0.95, s.shakeEnergy + (g.smoothedSpeed - 1.3) * 0.025 * rm);
+        if (g.smoothedSpeed > 1.2) {
+          s.shakeEnergy = Math.min(0.75, s.shakeEnergy + (g.smoothedSpeed - 1.2) * 0.018 * rm);
         }
       } else if (mode === "shake") {
-        // Secousse directe : le pointeur entraîne vivement la zone saisie et fouette tout le tissu
-        s.shakeEnergy = Math.min(1.6, s.shakeEnergy + Math.min(0.32, g.smoothedSpeed * 0.058 * rm));
-        if (Math.abs(dx) > 0.002) s.shakeDirX = dx > 0 ? 1 : -1;
-
-        for (let n = 0; n < c.nodeCount; n += 1) {
-          const gw = c.grabWeight[n];
-          const whip = (gw * 0.85 + (1 - c.homeWeight[n]) * 0.35) * rm;
-          c.prevX[n] -= dx * whip * 0.92;
-          c.prevY[n] -= dy * whip * 0.72;
-          c.prevZ[n] -= (Math.abs(dx) + Math.abs(dy)) * Math.sin(c.hNorm[n] * 6 + s.shakePhase) * 0.55 * rm;
-        }
+        // Accumule l'impulsion pour une consommation UNIQUE par pas physique dans useFrame
+        // (corrige l'explosion de vitesse sur les souris à fort taux de rafraîchissement !)
+        const sDx = THREE.MathUtils.clamp(dx, -0.045, 0.045);
+        const sDy = THREE.MathUtils.clamp(dy, -0.045, 0.045);
+        s.shakeEnergy = Math.min(1.0, s.shakeEnergy + Math.min(0.18, g.smoothedSpeed * 0.03 * rm));
+        if (Math.abs(sDx) > 0.002) s.shakeDirX = sDx > 0 ? 1 : -1;
+        s.pendingImpulseX = THREE.MathUtils.clamp(s.pendingImpulseX + sDx * 0.22 * rm, -0.018, 0.018);
+        s.pendingImpulseY = THREE.MathUtils.clamp(s.pendingImpulseY + sDy * 0.16 * rm, -0.012, 0.012);
       }
     };
 
@@ -1204,7 +1203,7 @@ export function WearhouseCloth3D({
 
       if (mode === "shake") {
         const rm = reducedMotionRef.current ? 0.16 : 1.0;
-        simRef.current.shakeEnergy = Math.min(1.6, Math.max(simRef.current.shakeEnergy, 0.42 * rm));
+        simRef.current.shakeEnergy = Math.min(1.0, Math.max(simRef.current.shakeEnergy, 0.38 * rm));
       }
 
       onDragStateChangeRef.current?.(true);
@@ -1212,14 +1211,17 @@ export function WearhouseCloth3D({
     [camera, gl],
   );
 
-  // Boucle de simulation Verlet soft-body temps réel (zéro allocation GC !)
+  // Boucle de simulation Verlet soft-body durcie :
+  // - Pas fixe 1/60 s (comportement identique sur 60Hz, 120Hz, 144Hz et mobile)
+  // - Clamp strict des vitesses et des dérives (IMPOSSIBLE d'exploser ou de se chiffonner !)
+  // - Épaisseur front/back calculée avec une normale positive-Z stable (ZÉRO inversion de face !)
+  // - Auto-réparation NaN/Inf garantie
   useFrame((_, rawDelta) => {
     const activeCloth = clothRef.current;
     if (!activeCloth) return;
-    const dt = Math.min(rawDelta, 0.032);
-    const dt2 = dt * dt;
+    const frameDt = Math.min(rawDelta, 0.033);
     const s = simRef.current;
-    s.elapsed += dt;
+    s.elapsed += frameDt;
     s.frameIndex += 1;
     const t = s.elapsed;
     const isReduced = reducedMotionRef.current;
@@ -1237,18 +1239,18 @@ export function WearhouseCloth3D({
       s.camReady = true;
       s.prevCamAz = az;
       s.prevCamPol = pol;
-    } else if (dt > 0.0005) {
+    } else if (frameDt > 0.0005) {
       const dAz = Math.atan2(Math.sin(az - s.prevCamAz), Math.cos(az - s.prevCamAz));
       const dPol = pol - s.prevCamPol;
-      const smooth = 1 - Math.exp(-dt * 12);
+      const smooth = 1 - Math.exp(-frameDt * 12);
       s.camVelAz = THREE.MathUtils.lerp(
         s.camVelAz,
-        THREE.MathUtils.clamp(dAz / dt, -9, 9),
+        THREE.MathUtils.clamp(dAz / frameDt, -7, 7),
         smooth,
       );
       s.camVelPol = THREE.MathUtils.lerp(
         s.camVelPol,
-        THREE.MathUtils.clamp(dPol / dt, -5, 5),
+        THREE.MathUtils.clamp(dPol / frameDt, -4, 4),
         smooth,
       );
       s.prevCamAz = az;
@@ -1256,14 +1258,14 @@ export function WearhouseCloth3D({
     }
 
     const camSpeed = Math.hypot(s.camVelAz, s.camVelPol);
-    if (controlsRef?.current && controlsRef.current.enabled && camSpeed > 0.25 && !isReduced) {
-      s.shakeEnergy = Math.min(1.25, Math.max(s.shakeEnergy, camSpeed * 0.22));
+    if (controlsRef?.current && controlsRef.current.enabled && camSpeed > 0.35 && !isReduced) {
+      s.shakeEnergy = Math.min(0.85, Math.max(s.shakeEnergy, camSpeed * 0.14));
     }
 
-    // 2. Décroissance énergie de secousse + phase des ondes progressives
-    s.shakeEnergy *= Math.exp(-dt * (isGrabbing ? 1.45 : 1.85));
-    if (s.shakeEnergy < 0.002) s.shakeEnergy = 0;
-    s.shakePhase += dt * (11.5 + s.shakeEnergy * 7.2);
+    // 2. Pas fixe Verlet (max 2 sous-pas par frame pour fluidité mobile garantie)
+    const FIXED_DT = 1 / 60;
+    const FIXED_DT2 = FIXED_DT * FIXED_DT;
+    s.accumulator = Math.min(s.accumulator + frameDt, FIXED_DT * 2.2);
 
     const nCount = activeCloth.nodeCount;
     const posX = activeCloth.posX;
@@ -1279,159 +1281,211 @@ export function WearhouseCloth3D({
     const grabW = activeCloth.grabWeight;
     const hNorm = activeCloth.hNorm;
     const xNorm = activeCloth.xNorm;
+    const constraints = activeCloth.constraints;
+    const iterations = isMobileRef.current ? 3 : 4;
 
-    const damping = isReduced ? 0.88 : profile.damping;
-    const grav = isReduced ? 0 : -profile.gravity * (isGrabbing ? 1.45 : 0.42);
+    const MAX_VEL = 0.026; // vitesse max par pas physique (impossible d'exploser)
+    const MAX_DRIFT_X = Math.max(activeCloth.bounds.width * 0.24, 0.2);
+    const MAX_DRIFT_Y = Math.max(activeCloth.bounds.height * 0.22, 0.18);
+    const MAX_DRIFT_Z = 0.14;
+    const MAX_CORR = 0.022;
+
+    const damping = isReduced ? 0.85 : profile.damping;
+    const grav = isReduced ? 0 : -profile.gravity * (isGrabbing ? 0.95 : 0.28);
     const breeze = animateFabric && !isReduced ? profile.breezeStrength : 0;
-    const shakePow = s.shakeEnergy * profile.shakeStrength * (isReduced ? 0.18 : 1.0);
     const axOff = s.anchorOffsetX;
     const ayOff = s.anchorOffsetY;
-    const rotLagX = !isReduced ? THREE.MathUtils.clamp(-s.camVelAz * 0.95, -5.5, 5.5) : 0;
-    const rotLagZ = !isReduced ? THREE.MathUtils.clamp(s.camVelPol * 0.85, -4.0, 4.0) : 0;
-    const flareForce = !isReduced ? Math.min(2.8, Math.abs(s.camVelAz) * 0.45) : 0;
+    const rotLagX = !isReduced ? THREE.MathUtils.clamp(-s.camVelAz * 0.55, -3.2, 3.2) : 0;
+    const rotLagZ = !isReduced ? THREE.MathUtils.clamp(s.camVelPol * 0.45, -2.2, 2.2) : 0;
+    const flareForce = !isReduced ? Math.min(1.6, Math.abs(s.camVelAz) * 0.24) : 0;
 
-    // 3. Intégration Verlet + forces réalistes (gravité, air, inertie rotation, secousse multi-fréquence)
-    for (let n = 0; n < nCount; n += 1) {
-      const gw = isGrabbing ? grabW[n] : 0;
-      if (gw > 0.72) {
-        // Point fermement tenu entre les doigts → suit la main
-        prevX[n] = posX[n];
-        prevY[n] = posY[n];
-        prevZ[n] = posZ[n];
-        continue;
+    let maxStepMotion = 0;
+
+    while (s.accumulator >= FIXED_DT) {
+      s.accumulator -= FIXED_DT;
+
+      // Décroissance douce et vitesse d'onde stable (aucune haute fréquence chaotique)
+      s.shakeEnergy *= Math.exp(-FIXED_DT * (isGrabbing ? 1.8 : 2.15));
+      if (s.shakeEnergy < 0.002) s.shakeEnergy = 0;
+      s.shakePhase += FIXED_DT * (8.6 + s.shakeEnergy * 3.8);
+
+      const shakePow = s.shakeEnergy * profile.shakeStrength * (isReduced ? 0.16 : 1.0);
+      const impX = s.pendingImpulseX;
+      const impY = s.pendingImpulseY;
+      s.pendingImpulseX = 0;
+      s.pendingImpulseY = 0;
+
+      // 3. Intégration Verlet bornée + auto-guérison NaN
+      for (let n = 0; n < nCount; n += 1) {
+        const gw = isGrabbing ? grabW[n] : 0;
+        if (gw > 0.72) {
+          prevX[n] = posX[n];
+          prevY[n] = posY[n];
+          prevZ[n] = posZ[n];
+          continue;
+        }
+
+        let px = posX[n];
+        let py = posY[n];
+        let pz = posZ[n];
+        let ox = prevX[n];
+        let oy = prevY[n];
+        let oz = prevZ[n];
+
+        if (
+          !Number.isFinite(px) ||
+          !Number.isFinite(py) ||
+          !Number.isFinite(pz) ||
+          !Number.isFinite(ox) ||
+          !Number.isFinite(oy) ||
+          !Number.isFinite(oz)
+        ) {
+          px = ox = restX[n] + axOff;
+          py = oy = restY[n] + ayOff;
+          pz = oz = restZ[n];
+        }
+
+        let vx = (px - ox) * damping;
+        let vy = (py - oy) * damping;
+        let vz = (pz - oz) * damping;
+
+        // Clamp strict de la vélocité par nœud
+        if (vx > MAX_VEL) vx = MAX_VEL;
+        else if (vx < -MAX_VEL) vx = -MAX_VEL;
+        if (vy > MAX_VEL) vy = MAX_VEL;
+        else if (vy < -MAX_VEL) vy = -MAX_VEL;
+        if (vz > MAX_VEL) vz = MAX_VEL;
+        else if (vz < -MAX_VEL) vz = -MAX_VEL;
+
+        prevX[n] = px;
+        prevY[n] = py;
+        prevZ[n] = pz;
+
+        const drop = 1 - hNorm[n];
+        const flex = 0.14 + 0.86 * Math.pow(drop, 1.35);
+
+        // Forces externes douces
+        let fx = 0;
+        let fy = grav * flex;
+        let fz = 0;
+
+        if (breeze > 0) {
+          const w1 = Math.sin(t * 1.4 - py * 3.8 + xNorm[n] * 2.1);
+          const w2 = Math.cos(t * 1.0 + px * 4.2 - py * 2.7);
+          fx += w1 * 0.2 * breeze * flex;
+          fz += (w2 * 0.34 + w1 * 0.15) * breeze * flex;
+        }
+
+        if (Math.abs(rotLagX) > 0.02 || Math.abs(rotLagZ) > 0.02) {
+          const edgeBoost = 1 + Math.abs(xNorm[n]) * 0.42;
+          fx += rotLagX * flex * edgeBoost * 0.58;
+          fz += (rotLagZ * flex + xNorm[n] * rotLagX * 0.32 * Math.sin(drop * Math.PI)) * 0.6;
+          if (flareForce > 0.05) {
+            fx += xNorm[n] * flareForce * flex * 0.32;
+            fy += flareForce * flex * 0.06;
+          }
+        }
+
+        // Onde de secousse fluide et cohérente (jamais destructrice pour le maillage)
+        if (shakePow > 0.01) {
+          const p1 = Math.sin(s.shakePhase - drop * 4.6 + xNorm[n] * 1.9);
+          const p2 = Math.cos(s.shakePhase * 1.25 - drop * 6.2);
+          fx += (p1 * 1.15 + s.shakeDirX * 0.35 * Math.sin(s.shakePhase)) * shakePow * flex;
+          fy += p2 * 0.32 * shakePow * flex;
+          fz += (p1 * 1.45 + p2 * 0.85) * shakePow * flex;
+        }
+
+        let nx = px + vx + fx * FIXED_DT2;
+        let ny = py + vy + fy * FIXED_DT2;
+        let nz = pz + vz + fz * FIXED_DT2;
+
+        // Consomme l'impulsion souris UNE SEULE FOIS par pas physique
+        if (impX !== 0 || impY !== 0) {
+          const impW = flex * (0.45 + gw * 0.55);
+          nx += impX * impW;
+          ny += impY * impW;
+          nz += (Math.abs(impX) + Math.abs(impY)) * Math.sin(s.shakePhase - drop * 4.2) * 0.42 * flex;
+        }
+
+        // Rappel élastique TOUJOURS présent (min 65 % même à secousse maximale !)
+        const targetX = restX[n] + axOff;
+        const targetY = restY[n] + ayOff;
+        const targetZ = restZ[n];
+        const homeMul = isGrabbing
+          ? homeW[n] * (0.48 * (1 - gw * 0.85))
+          : homeW[n] * (1 - Math.min(0.35, s.shakeEnergy * 0.28));
+        const pull = profile.homeStiffness * homeMul;
+
+        nx += (targetX - nx) * pull;
+        ny += (targetY - ny) * pull;
+        nz += (targetZ - nz) * (pull * 1.35);
+
+        // Enveloppe anti-déformation et plancher de sécurité
+        const relX = nx - targetX;
+        const relY = ny - targetY;
+        const relZ = nz - targetZ;
+        if (relX > MAX_DRIFT_X) nx = targetX + MAX_DRIFT_X;
+        else if (relX < -MAX_DRIFT_X) nx = targetX - MAX_DRIFT_X;
+        if (relY > MAX_DRIFT_Y) ny = targetY + MAX_DRIFT_Y;
+        else if (relY < -MAX_DRIFT_Y) ny = targetY - MAX_DRIFT_Y;
+        if (relZ > MAX_DRIFT_Z) nz = targetZ + MAX_DRIFT_Z;
+        else if (relZ < -MAX_DRIFT_Z) nz = targetZ - MAX_DRIFT_Z;
+        if (ny < 0.015) ny = 0.015;
+
+        const stepDist = Math.abs(nx - px) + Math.abs(ny - py) + Math.abs(nz - pz);
+        if (stepDist > maxStepMotion) maxStepMotion = stepDist;
+
+        posX[n] = nx;
+        posY[n] = ny;
+        posZ[n] = nz;
       }
 
-      const px = posX[n];
-      const py = posY[n];
-      const pz = posZ[n];
-      const vx = (px - prevX[n]) * damping;
-      const vy = (py - prevY[n]) * damping;
-      const vz = (pz - prevZ[n]) * damping;
-
-      prevX[n] = px;
-      prevY[n] = py;
-      prevZ[n] = pz;
-
-      const drop = 1 - hNorm[n];
-      const flex = 0.18 + 0.82 * Math.pow(drop, 1.3);
-
-      // Forces externes douces
-      let fx = 0;
-      let fy = grav * flex;
-      let fz = 0;
-
-      // Souffle d'air organique au repos
-      if (breeze > 0) {
-        const w1 = Math.sin(t * 1.45 - py * 4.2 + xNorm[n] * 2.4);
-        const w2 = Math.cos(t * 1.05 + px * 5.1 - py * 3.1);
-        fx += w1 * 0.24 * breeze * flex;
-        fz += (w2 * 0.38 + w1 * 0.18) * breeze * flex;
-      }
-
-      // Couple de rotation OrbitControls (retard en S + force centrifuge)
-      if (Math.abs(rotLagX) > 0.02 || Math.abs(rotLagZ) > 0.02) {
-        const edgeBoost = 1 + Math.abs(xNorm[n]) * 0.55;
-        fx += rotLagX * flex * edgeBoost * 0.72;
-        fz += (rotLagZ * flex + xNorm[n] * rotLagX * 0.45 * Math.sin(drop * Math.PI)) * 0.78;
-        if (flareForce > 0.05) {
-          fx += xNorm[n] * flareForce * flex * 0.42;
-          fy += flareForce * flex * 0.09;
+      // 4. Contraintes Gauss-Seidel stabilité renforcée (correction strictement bornée)
+      for (let it = 0; it < iterations; it += 1) {
+        for (let c = 0; c < constraints.length; c += 1) {
+          const con = constraints[c];
+          const a = con.a;
+          const b = con.b;
+          const dx = posX[b] - posX[a];
+          const dy = posY[b] - posY[a];
+          const dz = posZ[b] - posZ[a];
+          const dist = Math.hypot(dx, dy, dz);
+          if (dist < 1e-5) continue;
+          const rawCorr = ((dist - con.restLen) / dist) * 0.45 * con.stiffness;
+          const clampedCorr = THREE.MathUtils.clamp(rawCorr, -0.28, 0.28);
+          const wA = isGrabbing ? 1 - grabW[a] * 0.8 : 1;
+          const wB = isGrabbing ? 1 - grabW[b] * 0.8 : 1;
+          const wSum = wA + wB;
+          if (wSum < 1e-4) continue;
+          const kA = (wA / wSum) * 2 * clampedCorr;
+          const kB = (wB / wSum) * 2 * clampedCorr;
+          const mx = THREE.MathUtils.clamp(dx * kA, -MAX_CORR, MAX_CORR);
+          const my = THREE.MathUtils.clamp(dy * kA, -MAX_CORR, MAX_CORR);
+          const mz = THREE.MathUtils.clamp(dz * kA, -MAX_CORR, MAX_CORR);
+          const nxB = THREE.MathUtils.clamp(dx * kB, -MAX_CORR, MAX_CORR);
+          const nyB = THREE.MathUtils.clamp(dy * kB, -MAX_CORR, MAX_CORR);
+          const nzB = THREE.MathUtils.clamp(dz * kB, -MAX_CORR, MAX_CORR);
+          posX[a] += mx;
+          posY[a] += my;
+          posZ[a] += mz;
+          posX[b] -= nxB;
+          posY[b] -= nyB;
+          posZ[b] -= nzB;
         }
       }
-
-      // Vagues progressives de secousse (fouette tout le tissu du haut vers le bas !)
-      if (shakePow > 0.01) {
-        const p1 = Math.sin(s.shakePhase - py * 6.5 + xNorm[n] * 3.2);
-        const p2 = Math.cos(s.shakePhase * 1.42 - py * 9.8 + pz * 5.0);
-        const p3 = Math.sin(s.shakePhase * 0.78 + Math.abs(xNorm[n]) * 4.8);
-        fx += (p1 * 1.65 + p3 * 0.9 * s.shakeDirX) * shakePow * flex;
-        fy += (p2 * 0.65 - Math.abs(p1) * 0.25) * shakePow * flex;
-        fz += (p1 * 2.25 + p2 * 1.55) * shakePow * flex;
-      }
-
-      // Mise à jour Verlet
-      let nx = px + vx + fx * dt2;
-      let ny = py + vy + fy * dt2;
-      let nz = pz + vz + fz * dt2;
-
-      // Rappel élastique doux vers la silhouette suspendue (sauf lorsqu'un coin est saisi → pend mollement !)
-      const homeMul = isGrabbing
-        ? homeW[n] * (0.28 * (1 - gw))
-        : homeW[n] * (1 - Math.min(0.62, s.shakeEnergy * 0.4));
-      const pull = profile.homeStiffness * homeMul;
-      nx += (restX[n] + axOff - nx) * pull;
-      ny += (restY[n] + ayOff - ny) * pull;
-      nz += (restZ[n] - nz) * (pull * 1.15);
-
-      // Plancher de sécurité doux (empêche l'ourlet de passer sous l'ombre de contact)
-      if (ny < 0.015) {
-        ny = 0.015;
-      }
-
-      posX[n] = nx;
-      posY[n] = ny;
-      posZ[n] = nz;
     }
 
-    // 4. Résolution des contraintes structurelles, cisaillement & flexion (Gauss-Seidel 3 itérations)
-    const constraints = activeCloth.constraints;
-    const iterations = isMobileRef.current ? 2 : 3;
-    for (let it = 0; it < iterations; it += 1) {
-      for (let c = 0; c < constraints.length; c += 1) {
-        const con = constraints[c];
-        const a = con.a;
-        const b = con.b;
-        const dx = posX[b] - posX[a];
-        const dy = posY[b] - posY[a];
-        const dz = posZ[b] - posZ[a];
-        const dist = Math.hypot(dx, dy, dz);
-        if (dist < 1e-6) continue;
-        const diff = ((dist - con.restLen) / dist) * 0.5 * con.stiffness;
-        const wA = isGrabbing ? 1 - grabW[a] * 0.85 : 1;
-        const wB = isGrabbing ? 1 - grabW[b] * 0.85 : 1;
-        const wSum = wA + wB;
-        if (wSum < 1e-4) continue;
-        const kA = (wA / wSum) * 2 * diff;
-        const kB = (wB / wSum) * 2 * diff;
-        posX[a] += dx * kA;
-        posY[a] += dy * kA;
-        posZ[a] += dz * kA;
-        posX[b] -= dx * kB;
-        posY[b] -= dy * kB;
-        posZ[b] -= dz * kB;
-      }
-    }
-
-    // 5. Propagation immédiate aux 3 buffers : frontGeo, backGeo et rimGeo (épaisseur douce continue)
+    // 5. Propagation ultra-sûre aux 3 buffers frontGeo / backGeo / rimGeo :
+    //    la normale d'épaisseur est biaisée strictement vers +Z (nz >= 0.88) à partir
+    //    du déplacement relatif lissé — JAMAIS de boucle de rétroaction instable !
     const frontAttr = activeCloth.frontGeo.attributes.position as THREE.BufferAttribute;
     const backAttr = activeCloth.backGeo.attributes.position as THREE.BufferAttribute;
     const rimAttr = activeCloth.rimGeo.attributes.position as THREE.BufferAttribute;
     const fArr = frontAttr.array as Float32Array;
     const bArr = backAttr.array as Float32Array;
     const rArr = rimAttr.array as Float32Array;
-    const frontNormAttr = activeCloth.frontGeo.attributes.normal as THREE.BufferAttribute | undefined;
 
-    const nrmX = activeCloth.nrmX;
-    const nrmY = activeCloth.nrmY;
-    const nrmZ = activeCloth.nrmZ;
-
-    // Utilise la normale lissée de la frame précédente pour orienter l'épaisseur front/back
-    if (frontNormAttr) {
-      const nArr = frontNormAttr.array as Float32Array;
-      for (let n = 0; n < nCount; n += 1) {
-        const i = n * 3;
-        const nx = nArr[i];
-        const ny = nArr[i + 1];
-        const nz = nArr[i + 2];
-        const len = Math.hypot(nx, ny, nz);
-        if (len > 0.1) {
-          nrmX[n] = nx / len;
-          nrmY[n] = ny / len;
-          nrmZ[n] = nz / len;
-        }
-      }
-    }
-
+    const invH = 1 / Math.max(0.2, activeCloth.bounds.height);
     for (let n = 0; n < nCount; n += 1) {
       const i = n * 3;
       const px = posX[n];
@@ -1439,17 +1493,19 @@ export function WearhouseCloth3D({
       const pz = posZ[n];
       const zf = activeCloth.halfZFront[n];
       const zb = activeCloth.halfZBack[n];
-      const nx = nrmX[n];
-      const ny = nrmY[n];
-      const nz = nrmZ[n];
 
-      fArr[i] = px + nx * zf;
-      fArr[i + 1] = py + ny * zf;
-      fArr[i + 2] = pz + nz * zf;
+      // Inclinaison douce calculée uniquement depuis l'écart au repos (garantit nz >= 0.89)
+      const tiltX = THREE.MathUtils.clamp((px - (restX[n] + axOff)) * invH * 0.9, -0.32, 0.32);
+      const tiltY = THREE.MathUtils.clamp((pz - restZ[n]) * 2.2, -0.32, 0.32);
+      const safeZ = Math.sqrt(Math.max(0.01, 1 - tiltX * tiltX - tiltY * tiltY));
 
-      bArr[i] = px - nx * zb;
-      bArr[i + 1] = py - ny * zb;
-      bArr[i + 2] = pz - nz * zb;
+      fArr[i] = px + tiltX * zf;
+      fArr[i + 1] = py + tiltY * zf;
+      fArr[i + 2] = pz + safeZ * zf;
+
+      bArr[i] = px - tiltX * zb;
+      bArr[i + 1] = py - tiltY * zb;
+      bArr[i + 2] = pz - safeZ * zb;
     }
 
     const rimCount = activeCloth.rimCount;
@@ -1478,12 +1534,13 @@ export function WearhouseCloth3D({
     backAttr.needsUpdate = true;
     rimAttr.needsUpdate = true;
 
-    // Recalcul des normales en temps réel pour révéler chaque pli souple sous la lumière galerie
-    const shouldRecompute = isMobileRef.current ? s.frameIndex % 2 === 0 : true;
+    // Recalcul des normales uniquement quand le vêtement bouge (gain massif de FPS au repos & mobile)
+    const isMoving = maxStepMotion > 0.00018 || s.shakeEnergy > 0.005 || isGrabbing;
+    const shouldRecompute = isMoving && (isMobileRef.current ? s.frameIndex % 2 === 0 : true);
     if (shouldRecompute) {
       activeCloth.frontGeo.computeVertexNormals();
       activeCloth.backGeo.computeVertexNormals();
-      if (s.frameIndex % 3 === 0 || isGrabbing || s.shakeEnergy > 0.02) {
+      if (s.frameIndex % 4 === 0) {
         activeCloth.rimGeo.computeVertexNormals();
       }
     }
