@@ -78,7 +78,7 @@ export interface WearhouseClothSceneProps {
 }
 
 /* -------------------------------------------------------------------------- */
-/*                         Lookup couleur de tranche                          */
+/*                         Index assets (cutout / aspect)                     */
 /* -------------------------------------------------------------------------- */
 
 interface AssetEntry {
@@ -93,13 +93,6 @@ for (const value of Object.values(wearhouseAssets as Record<string, AssetEntry>)
   if (value?.cutoutUrl) {
     ASSET_BY_CUTOUT.set(value.cutoutUrl, value);
   }
-}
-
-function resolveEdgeHex(frontCutoutUrl: string, fallbackHex?: string): string {
-  const entry = ASSET_BY_CUTOUT.get(frontCutoutUrl);
-  if (entry?.backBodyHex) return entry.backBodyHex;
-  if (fallbackHex && /^#[0-9a-fA-F]{6}$/.test(fallbackHex)) return fallbackHex;
-  return "#5B6472";
 }
 
 /* -------------------------------------------------------------------------- */
@@ -227,7 +220,6 @@ interface ConstraintRecord {
 interface BuiltClothData {
   frontGeo: THREE.BufferGeometry;
   backGeo: THREE.BufferGeometry;
-  rimGeo: THREE.BufferGeometry;
   bounds: WearhouseClothBounds;
 
   // Données de simulation Verlet (tableaux typés plats, zéro GC)
@@ -249,21 +241,23 @@ interface BuiltClothData {
   grabWeight: Float32Array;
   nodeIsBoundary: Uint8Array;
   constraints: ConstraintRecord[];
-
-  // Mapping vertices front/back/rim -> index de nœud de simulation
-  rimNodeA: Int32Array; // 2 sommets (front/back) par paire d'arête
-  rimCount: number;
   // Normales temporaires calculées pour décaler proprement front/back sans effondrement d'épaisseur
   nrmX: Float32Array;
   nrmY: Float32Array;
   nrmZ: Float32Array;
 }
 
-function sampleAlphaGridFromImage(
+/**
+ * Échantillonne le masque alpha haute résolution (192×192), en extrait la grille
+ * alpha pour activer les cellules utiles ET un champ de distance de Chanfrein lisse
+ * afin que les faces avant/arrière se referment exactement sur la vraie silhouette
+ * du vêtement (zéro contour segmenté en escalier).
+ */
+function sampleAlphaAndDistanceFromImage(
   image: HTMLImageElement | ImageBitmap,
   gridX: number,
   gridY: number,
-): Float32Array | null {
+): { alphaGrid: Float32Array; vertexDistNorm: Float32Array } | null {
   if (typeof document === "undefined") return null;
   const sampleW = 192;
   const sampleH = 192;
@@ -277,7 +271,8 @@ function sampleAlphaGridFromImage(
   ctx.drawImage(image as CanvasImageSource, 0, 0, sampleW, sampleH);
   const data = ctx.getImageData(0, 0, sampleW, sampleH).data;
 
-  const alpha = new Float32Array((gridX + 1) * (gridY + 1));
+  // 1. Grille alpha moyennée pour l'activation des cellules du maillage
+  const alphaGrid = new Float32Array((gridX + 1) * (gridY + 1));
   for (let gy = 0; gy <= gridY; gy += 1) {
     // v = 0 en bas (Y min), v = 1 en haut (Y max) → inversé en coordonnées image
     const pyCenter = Math.round((1 - gy / gridY) * (sampleH - 1));
@@ -293,15 +288,81 @@ function sampleAlphaGridFromImage(
           count += 1;
         }
       }
-      alpha[gy * (gridX + 1) + gx] = sum / count;
+      alphaGrid[gy * (gridX + 1) + gx] = sum / count;
     }
   }
-  return alpha;
+
+  // 2. Transformée de distance haute résolution (192×192) depuis le vrai bord alpha
+  const INF = 1e6;
+  const pxDist = new Float32Array(sampleW * sampleH);
+  const ALPHA_EDGE = 110; // ~0.43 (aligné sur alphaTest)
+  for (let py = 0; py < sampleH; py += 1) {
+    for (let px = 0; px < sampleW; px += 1) {
+      const a = data[(py * sampleW + px) * 4 + 3];
+      const onBorder = px === 0 || py === 0 || px === sampleW - 1 || py === sampleH - 1;
+      pxDist[py * sampleW + px] = a > ALPHA_EDGE && !onBorder ? INF : 0;
+    }
+  }
+
+  for (let py = 0; py < sampleH; py += 1) {
+    for (let px = 0; px < sampleW; px += 1) {
+      const idx = py * sampleW + px;
+      let d = pxDist[idx];
+      if (px > 0) d = Math.min(d, pxDist[idx - 1] + 1);
+      if (py > 0) d = Math.min(d, pxDist[idx - sampleW] + 1);
+      if (px > 0 && py > 0) d = Math.min(d, pxDist[idx - sampleW - 1] + 1.4142);
+      if (px < sampleW - 1 && py > 0) d = Math.min(d, pxDist[idx - sampleW + 1] + 1.4142);
+      pxDist[idx] = d;
+    }
+  }
+  for (let py = sampleH - 1; py >= 0; py -= 1) {
+    for (let px = sampleW - 1; px >= 0; px -= 1) {
+      const idx = py * sampleW + px;
+      let d = pxDist[idx];
+      if (px < sampleW - 1) d = Math.min(d, pxDist[idx + 1] + 1);
+      if (py < sampleH - 1) d = Math.min(d, pxDist[idx + sampleW] + 1);
+      if (px < sampleW - 1 && py < sampleH - 1) d = Math.min(d, pxDist[idx + sampleW + 1] + 1.4142);
+      if (px > 0 && py < sampleH - 1) d = Math.min(d, pxDist[idx + sampleW - 1] + 1.4142);
+      pxDist[idx] = d;
+    }
+  }
+
+  let maxPxDist = 1;
+  for (let i = 0; i < pxDist.length; i += 1) {
+    if (pxDist[i] < INF && pxDist[i] > maxPxDist) maxPxDist = pxDist[i];
+  }
+  const invMax = 1 / Math.max(1, maxPxDist * 0.8);
+
+  // 3. Échantillonnage bilinéaire lissé aux sommets du maillage
+  const vertexDistNorm = new Float32Array((gridX + 1) * (gridY + 1));
+  for (let gy = 0; gy <= gridY; gy += 1) {
+    const fy = (1 - gy / gridY) * (sampleH - 1);
+    const y0 = Math.floor(fy);
+    const y1 = Math.min(sampleH - 1, y0 + 1);
+    const wy = fy - y0;
+    for (let gx = 0; gx <= gridX; gx += 1) {
+      const fx = (gx / gridX) * (sampleW - 1);
+      const x0 = Math.floor(fx);
+      const x1 = Math.min(sampleW - 1, x0 + 1);
+      const wx = fx - x0;
+      const d00 = pxDist[y0 * sampleW + x0];
+      const d10 = pxDist[y0 * sampleW + x1];
+      const d01 = pxDist[y1 * sampleW + x0];
+      const d11 = pxDist[y1 * sampleW + x1];
+      const dTop = d00 + (d10 - d00) * wx;
+      const dBot = d01 + (d11 - d01) * wx;
+      const dVal = dTop + (dBot - dTop) * wy;
+      vertexDistNorm[gy * (gridX + 1) + gx] = Math.min(1, Math.max(0, dVal * invMax));
+    }
+  }
+
+  return { alphaGrid, vertexDistNorm };
 }
 
 /**
- * Construit le maillage 3D double-face gonflé, découpé selon la silhouette alpha
- * réelle du vêtement, avec tranche cousue fermée et graphe Verlet prêt à simuler.
+ * Construit le maillage 3D double-face gonflé, découpé nettement par alphaTest haute
+ * résolution sur la vraie silhouette du vêtement (sans mur latéral en escalier),
+ * avec graphe Verlet prêt à simuler.
  */
 function buildSculptedCloth(
   image: HTMLImageElement | ImageBitmap,
@@ -313,8 +374,9 @@ function buildSculptedCloth(
   const gridY = 42;
   const cols = gridX + 1;
   const rows = gridY + 1;
-  const alphaGrid = sampleAlphaGridFromImage(image, gridX, gridY);
-  if (!alphaGrid) return null;
+  const sampled = sampleAlphaAndDistanceFromImage(image, gridX, gridY);
+  if (!sampled) return null;
+  const { alphaGrid, vertexDistNorm } = sampled;
 
   const isPants = garmentKind === "pants";
   const targetHeight = isPants ? 1.18 : 1.02;
@@ -322,70 +384,21 @@ function buildSculptedCloth(
   const width = targetHeight * safeAspect;
   const height = targetHeight;
 
-  const alphaThreshold = 0.28;
+  const alphaThreshold = 0.2;
   const cellActive = new Uint8Array(gridX * gridY);
 
-  // Détermine les cellules actives appartenant au vêtement réel (zéro carré invisible)
+  // Détermine les cellules actives couvrant tout le vêtement réel (zéro rognage)
   for (let cy = 0; cy < gridY; cy += 1) {
     for (let cx = 0; cx < gridX; cx += 1) {
       const a00 = alphaGrid[cy * cols + cx];
       const a10 = alphaGrid[cy * cols + cx + 1];
       const a01 = alphaGrid[(cy + 1) * cols + cx];
       const a11 = alphaGrid[(cy + 1) * cols + cx + 1];
-      const avg = (a00 + a10 + a01 + a11) * 0.25;
-      const opaqueCount =
-        (a00 > alphaThreshold ? 1 : 0) +
-        (a10 > alphaThreshold ? 1 : 0) +
-        (a01 > alphaThreshold ? 1 : 0) +
-        (a11 > alphaThreshold ? 1 : 0);
-      if (avg > 0.22 || opaqueCount >= 2) {
+      const maxA = Math.max(a00, a10, a01, a11);
+      if (maxA > alphaThreshold) {
         cellActive[cy * gridX + cx] = 1;
       }
     }
-  }
-
-  // Distance transform 2 passes (Chanfrein) depuis les cellules vides pour sculpter un gonflement organique doux
-  const INF = 1e6;
-  const dist = new Float32Array(cols * rows);
-  for (let gy = 0; gy < rows; gy += 1) {
-    for (let gx = 0; gx < cols; gx += 1) {
-      let inside = true;
-      // Un sommet de bord est celui qui touche au moins une cellule vide ou le bord grille
-      const cSW = gx > 0 && gy > 0 ? cellActive[(gy - 1) * gridX + (gx - 1)] : 0;
-      const cSE = gx < gridX && gy > 0 ? cellActive[(gy - 1) * gridX + gx] : 0;
-      const cNW = gx > 0 && gy < gridY ? cellActive[gy * gridX + (gx - 1)] : 0;
-      const cNE = gx < gridX && gy < gridY ? cellActive[gy * gridX + gx] : 0;
-      if (cSW + cSE + cNW + cNE < 4) inside = false;
-      dist[gy * cols + gx] = inside ? INF : 0;
-    }
-  }
-
-  for (let gy = 0; gy < rows; gy += 1) {
-    for (let gx = 0; gx < cols; gx += 1) {
-      const idx = gy * cols + gx;
-      let d = dist[idx];
-      if (gx > 0) d = Math.min(d, dist[idx - 1] + 1);
-      if (gy > 0) d = Math.min(d, dist[idx - cols] + 1);
-      if (gx > 0 && gy > 0) d = Math.min(d, dist[idx - cols - 1] + 1.414);
-      if (gx < gridX && gy > 0) d = Math.min(d, dist[idx - cols + 1] + 1.414);
-      dist[idx] = d;
-    }
-  }
-  for (let gy = rows - 1; gy >= 0; gy -= 1) {
-    for (let gx = cols - 1; gx >= 0; gx -= 1) {
-      const idx = gy * cols + gx;
-      let d = dist[idx];
-      if (gx < gridX) d = Math.min(d, dist[idx + 1] + 1);
-      if (gy < gridY) d = Math.min(d, dist[idx + cols] + 1);
-      if (gx < gridX && gy < gridY) d = Math.min(d, dist[idx + cols + 1] + 1.414);
-      if (gx > 0 && gy < gridY) d = Math.min(d, dist[idx + cols - 1] + 1.414);
-      dist[idx] = d;
-    }
-  }
-
-  let maxDist = 1;
-  for (let i = 0; i < dist.length; i += 1) {
-    if (dist[i] < INF && dist[i] > maxDist) maxDist = dist[i];
   }
 
   // Compaction : ne crée des nœuds Verlet que pour les sommets touchant une cellule active
@@ -464,13 +477,15 @@ function buildSculptedCloth(
     const hN = Math.min(1, Math.max(0, rawY / actualH));
     const xN = Math.min(1, Math.max(-1, rawX / (actualW * 0.5)));
 
-    // Épaisseur organique douce (bombé au torse/poitrine/cuisses, fin & arrondi sur ourlets/col/manches)
-    const rawD = Math.min(1, dist[gy * cols + gx] / Math.max(1, maxDist * 0.85));
-    const pillow = Math.pow(Math.sin(rawD * Math.PI * 0.5), 0.72);
+    // Épaisseur organique douce calculée depuis le vrai contour alpha haute résolution :
+    // bombé au torse/poitrine/cuisses, et refermé proprement en couture fine sur le bord réel !
+    const rawD = vertexDistNorm[gy * cols + gx];
+    const pillow = Math.pow(Math.sin(rawD * Math.PI * 0.5), 0.76);
     const chestBoost = isPants
       ? 0.92 + Math.exp(-Math.pow((hN - 0.58) / 0.34, 2)) * 0.16
       : 0.88 + Math.exp(-Math.pow((hN - 0.66) / 0.25, 2)) * 0.2;
-    const halfT = profile.edgeThickness + (profile.halfThickness - profile.edgeThickness) * pillow * chestBoost;
+    const seamMin = 0.0012;
+    const halfT = seamMin + (profile.halfThickness - seamMin) * pillow * chestBoost;
 
     // Légers plis de drapé sculptés directement dans le Z de repos (aspect volumineux dès l'ouverture)
     const naturalWaveZ =
@@ -526,47 +541,6 @@ function buildSculptedCloth(
     }
   }
 
-  // Fermeture complète de la tranche (couture continue entre front et back sur chaque arête frontière)
-  const rimEdgeNodes: number[] = [];
-  const pushRimEdge = (a: number, b: number) => {
-    if (a >= 0 && b >= 0) {
-      rimEdgeNodes.push(a, b);
-    }
-  };
-  for (let cy = 0; cy < gridY; cy += 1) {
-    for (let cx = 0; cx < gridX; cx += 1) {
-      if (!cellActive[cy * gridX + cx]) continue;
-      const a = gridToNode[cy * cols + cx];
-      const b = gridToNode[cy * cols + cx + 1];
-      const c = gridToNode[(cy + 1) * cols + cx + 1];
-      const d = gridToNode[(cy + 1) * cols + cx];
-
-      // Bord bas (cy - 1 vide)
-      if (cy === 0 || !cellActive[(cy - 1) * gridX + cx]) pushRimEdge(b, a);
-      // Bord haut (cy + 1 vide)
-      if (cy === gridY - 1 || !cellActive[(cy + 1) * gridX + cx]) pushRimEdge(d, c);
-      // Bord gauche (cx - 1 vide)
-      if (cx === 0 || !cellActive[cy * gridX + (cx - 1)]) pushRimEdge(a, d);
-      // Bord droit (cx + 1 vide)
-      if (cx === gridX - 1 || !cellActive[cy * gridX + (cx + 1)]) pushRimEdge(c, b);
-    }
-  }
-
-  const rimCount = rimEdgeNodes.length / 2;
-  const rimNodeA = new Int32Array(rimEdgeNodes);
-  const rimPos = new Float32Array(rimCount * 4 * 3);
-  const rimIdx = new Uint32Array(rimCount * 6);
-  for (let e = 0; e < rimCount; e += 1) {
-    const vBase = e * 4;
-    const iBase = e * 6;
-    rimIdx[iBase] = vBase;
-    rimIdx[iBase + 1] = vBase + 1;
-    rimIdx[iBase + 2] = vBase + 3;
-    rimIdx[iBase + 3] = vBase;
-    rimIdx[iBase + 4] = vBase + 3;
-    rimIdx[iBase + 5] = vBase + 2;
-  }
-
   // Construction des contraintes Verlet : structurelles + cisaillement (shear) + flexion (bend)
   const constraints: ConstraintRecord[] = [];
   const addConstraint = (a: number, b: number, stiffness: number) => {
@@ -619,26 +593,6 @@ function buildSculptedCloth(
     backPos[i + 2] = posZ[n] - halfZBack[n];
   }
 
-  for (let e = 0; e < rimCount; e += 1) {
-    const na = rimNodeA[e * 2];
-    const nb = rimNodeA[e * 2 + 1];
-    const o = e * 12;
-    const ia = na * 3;
-    const ib = nb * 3;
-    rimPos[o] = frontPos[ia];
-    rimPos[o + 1] = frontPos[ia + 1];
-    rimPos[o + 2] = frontPos[ia + 2];
-    rimPos[o + 3] = frontPos[ib];
-    rimPos[o + 4] = frontPos[ib + 1];
-    rimPos[o + 5] = frontPos[ib + 2];
-    rimPos[o + 6] = backPos[ia];
-    rimPos[o + 7] = backPos[ia + 1];
-    rimPos[o + 8] = backPos[ia + 2];
-    rimPos[o + 9] = backPos[ib];
-    rimPos[o + 10] = backPos[ib + 1];
-    rimPos[o + 11] = backPos[ib + 2];
-  }
-
   const frontGeo = new THREE.BufferGeometry();
   frontGeo.setAttribute("position", new THREE.BufferAttribute(frontPos, 3));
   frontGeo.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
@@ -651,18 +605,12 @@ function buildSculptedCloth(
   backGeo.setIndex(backIndices);
   backGeo.computeVertexNormals();
 
-  const rimGeo = new THREE.BufferGeometry();
-  rimGeo.setAttribute("position", new THREE.BufferAttribute(rimPos, 3));
-  rimGeo.setIndex(new THREE.BufferAttribute(rimIdx, 1));
-  rimGeo.computeVertexNormals();
-
   const maxDim = Math.max(actualH, actualW * 1.1);
   const baseDistance = Math.max(maxDim * 1.72, 1.48);
 
   return {
     frontGeo,
     backGeo,
-    rimGeo,
     bounds: {
       width: actualW,
       height: actualH,
@@ -689,8 +637,6 @@ function buildSculptedCloth(
     grabWeight,
     nodeIsBoundary,
     constraints,
-    rimNodeA,
-    rimCount,
     nrmX,
     nrmY,
     nrmZ,
@@ -707,7 +653,7 @@ export function WearhouseCloth3D({
   aspect = 1.05,
   fabricType = "cotton",
   garmentKind = "tee",
-  edgeColorHex,
+  edgeColorHex: _edgeColorHex,
   interactionMode = "rotate",
   shakeImpulseTrigger = 0,
   resetTrigger = 0,
@@ -862,15 +808,11 @@ export function WearhouseCloth3D({
       }
       cloth.frontGeo.dispose();
       cloth.backGeo.dispose();
-      cloth.rimGeo.dispose();
     };
   }, [cloth, onBoundsReady]);
 
   // Matériaux PBR textiles haute fidélité (vraie photo + relief micro-fibres procédural)
-  const resolvedEdgeHex = useMemo(
-    () => resolveEdgeHex(frontCutoutUrl, edgeColorHex),
-    [frontCutoutUrl, edgeColorHex],
-  );
+  void _edgeColorHex;
 
   const materials = useMemo(() => {
     if (!textures) return null;
@@ -895,7 +837,7 @@ export function WearhouseCloth3D({
       sheen: profile.sheen,
       sheenRoughness: 0.82,
       sheenColor,
-      alphaTest: 0.35,
+      alphaTest: 0.42,
       transparent: false,
       side: THREE.FrontSide,
       envMapIntensity: 0.56,
@@ -911,34 +853,20 @@ export function WearhouseCloth3D({
       sheen: profile.sheen,
       sheenRoughness: 0.82,
       sheenColor,
-      alphaTest: 0.35,
+      alphaTest: 0.42,
       transparent: false,
       side: THREE.FrontSide,
       envMapIntensity: 0.54,
     });
 
-    const rimMat = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color(resolvedEdgeHex),
-      normalMap: fabricSet?.normalMap ?? null,
-      normalScale: new THREE.Vector2(profile.normalScale * 0.7, profile.normalScale * 0.7),
-      roughness: Math.min(0.96, profile.roughness + 0.02),
-      metalness: 0.0,
-      sheen: profile.sheen * 0.85,
-      sheenRoughness: 0.85,
-      sheenColor,
-      side: THREE.DoubleSide,
-      envMapIntensity: 0.45,
-    });
-
-    return { frontMat, backMat, rimMat };
-  }, [textures, fabricType, profile, resolvedEdgeHex]);
+    return { frontMat, backMat };
+  }, [textures, fabricType, profile]);
 
   useEffect(() => {
     return () => {
       if (materials) {
         materials.frontMat.dispose();
         materials.backMat.dispose();
-        materials.rimMat.dispose();
       }
     };
   }, [materials]);
@@ -1475,15 +1403,13 @@ export function WearhouseCloth3D({
       }
     }
 
-    // 5. Propagation ultra-sûre aux 3 buffers frontGeo / backGeo / rimGeo :
+    // 5. Propagation ultra-sûre aux buffers frontGeo / backGeo :
     //    la normale d'épaisseur est biaisée strictement vers +Z (nz >= 0.88) à partir
     //    du déplacement relatif lissé — JAMAIS de boucle de rétroaction instable !
     const frontAttr = activeCloth.frontGeo.attributes.position as THREE.BufferAttribute;
     const backAttr = activeCloth.backGeo.attributes.position as THREE.BufferAttribute;
-    const rimAttr = activeCloth.rimGeo.attributes.position as THREE.BufferAttribute;
     const fArr = frontAttr.array as Float32Array;
     const bArr = backAttr.array as Float32Array;
-    const rArr = rimAttr.array as Float32Array;
 
     const invH = 1 / Math.max(0.2, activeCloth.bounds.height);
     for (let n = 0; n < nCount; n += 1) {
@@ -1508,31 +1434,8 @@ export function WearhouseCloth3D({
       bArr[i + 2] = pz - safeZ * zb;
     }
 
-    const rimCount = activeCloth.rimCount;
-    const rimNodeA = activeCloth.rimNodeA;
-    for (let e = 0; e < rimCount; e += 1) {
-      const na = rimNodeA[e * 2];
-      const nb = rimNodeA[e * 2 + 1];
-      const o = e * 12;
-      const ia = na * 3;
-      const ib = nb * 3;
-      rArr[o] = fArr[ia];
-      rArr[o + 1] = fArr[ia + 1];
-      rArr[o + 2] = fArr[ia + 2];
-      rArr[o + 3] = fArr[ib];
-      rArr[o + 4] = fArr[ib + 1];
-      rArr[o + 5] = fArr[ib + 2];
-      rArr[o + 6] = bArr[ia];
-      rArr[o + 7] = bArr[ia + 1];
-      rArr[o + 8] = bArr[ia + 2];
-      rArr[o + 9] = bArr[ib];
-      rArr[o + 10] = bArr[ib + 1];
-      rArr[o + 11] = bArr[ib + 2];
-    }
-
     frontAttr.needsUpdate = true;
     backAttr.needsUpdate = true;
-    rimAttr.needsUpdate = true;
 
     // Recalcul des normales uniquement quand le vêtement bouge (gain massif de FPS au repos & mobile)
     const isMoving = maxStepMotion > 0.00018 || s.shakeEnergy > 0.005 || isGrabbing;
@@ -1540,9 +1443,6 @@ export function WearhouseCloth3D({
     if (shouldRecompute) {
       activeCloth.frontGeo.computeVertexNormals();
       activeCloth.backGeo.computeVertexNormals();
-      if (s.frameIndex % 4 === 0) {
-        activeCloth.rimGeo.computeVertexNormals();
-      }
     }
   });
 
@@ -1563,13 +1463,6 @@ export function WearhouseCloth3D({
       <mesh
         geometry={cloth.backGeo}
         material={materials.backMat}
-        castShadow
-        receiveShadow
-      />
-      {/* Tranche textile cousue continue (zéro feuille plate à 90°) */}
-      <mesh
-        geometry={cloth.rimGeo}
-        material={materials.rimMat}
         castShadow
         receiveShadow
       />
