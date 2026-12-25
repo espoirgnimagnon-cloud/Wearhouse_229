@@ -27,7 +27,7 @@ import type {
 export const SEED_SETTINGS: StoreSettings = {
   name: "Wearhouse_229",
   tagline: "T-shirts Vintage & Baggy · Cotonou, Bénin",
-  logoUrl: "",
+  logoUrl: "/images/wearhouse-logo.png",
   whatsappNumber: "22999999101",
   email: "contact@wearhouse229.example",
   phone: "+229 99 99 91 01",

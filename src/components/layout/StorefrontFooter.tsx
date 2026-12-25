@@ -31,7 +31,7 @@ export function StorefrontFooter({ settings }: StorefrontFooterProps) {
           {/* Colonne 1 : Wearhouse_229 */}
           <div className="space-y-4">
             <Link href={ROUTES.home} className="inline-flex">
-              <BrandLogo variant="light" size="md" showSubtitle />
+              <BrandLogo variant="light" layout="stacked" size="md" showSubtitle />
             </Link>
             <p className="max-w-[290px] font-sans text-[13.5px] leading-relaxed text-[#F5F7FA]/72">
               Sélection streetwear &amp; vintage à Cotonou. Explorez les vrais vêtements en 3D souple et commandez directement sur WhatsApp sans créer de compte.

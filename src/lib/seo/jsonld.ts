@@ -42,7 +42,7 @@ export function buildOrganizationJsonLd(settings: StoreSettings) {
   const sameAs = collectSocialUrls(settings);
   const logoUrl = settings.logoUrl
     ? toAbsoluteUrl(settings.logoUrl, siteUrl)
-    : toAbsoluteUrl(settings.heroImageUrl, siteUrl);
+    : toAbsoluteUrl("/images/wearhouse-logo.png", siteUrl);
 
   return {
     "@context": "https://schema.org",

@@ -112,7 +112,7 @@ export function AdminLoginForm({
               href={ROUTES.home}
               className="focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brass"
             >
-              <BrandLogo variant="light" size="md" showSubtitle />
+              <BrandLogo variant="light" layout="stacked" size="lg" showSubtitle />
             </Link>
             <Badge
               variant="status"
@@ -182,7 +182,7 @@ export function AdminLoginForm({
 
           <div className="mx-auto my-12 w-full max-w-[440px]">
             <div className="mb-8 lg:hidden">
-              <BrandLogo variant="dark" size="md" showSubtitle />
+              <BrandLogo variant="dark" layout="stacked" size="md" showSubtitle />
             </div>
 
             <div className="space-y-2.5">
