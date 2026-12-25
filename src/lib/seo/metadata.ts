@@ -8,7 +8,6 @@
 
 import type { Metadata } from "next";
 import { getSiteUrl } from "@/lib/config";
-import { FABRIC_LABELS, FIT_LABELS } from "@/lib/constants";
 import { formatPrice } from "@/lib/utils";
 import type { Collection, Product, StoreSettings } from "@/types";
 
@@ -121,13 +120,11 @@ export function buildProductMetadata(
   const siteName = settings.name.trim() || "Wearhouse_229";
   const canonicalUrl = `${siteUrl}/produits/${encodeURIComponent(product.slug)}`;
   const priceLabel = formatPrice(product.price, product.currency);
-  const fabricLabel = FABRIC_LABELS[product.fabricType];
-  const fitLabel = FIT_LABELS[product.fit].toLowerCase();
   const social = buildLogoOnlySocial(siteName, canonicalUrl, siteUrl);
 
   return {
     title: `${product.name} — ${priceLabel}`,
-    description: `${product.name} (${fabricLabel}, coupe ${fitLabel}) — ${priceLabel}.`,
+    description: "",
     alternates: {
       canonical: canonicalUrl,
     },
