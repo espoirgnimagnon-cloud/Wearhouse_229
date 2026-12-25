@@ -1,4 +1,4 @@
-# Maison Vélin — Boutique de mode 3D immersive
+# WEARHOUSE_229 — Boutique de mode 3D immersive
 
 Application e-commerce éditoriale et vitrine 3D conçue avec **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, **Three.js** et **Supabase** (avec mode démonstration local autonome prêt à l’emploi).
 
@@ -21,7 +21,7 @@ Application e-commerce éditoriale et vitrine 3D conçue avec **Next.js (App Rou
 
 ## Présentation
 
-- **Catalogue éditorial complet** : 18 pièces de démonstration (`MV-001` à `MV-018`), 6 catégories et 4 collections, avec variantes taille/couleur, codes hexadécimaux fidèles, compositions textiles authentiques et conseils d’entretien.
+- **Catalogue éditorial complet** : 18 pièces de démonstration (`W229-001` à `W229-018`), 6 catégories et 4 collections, avec variantes taille/couleur, codes hexadécimaux fidèles, compositions textiles authentiques et conseils d’entretien.
 - **Prévisualisation 3D interactive** : rotation libre, zoom, sélection de coloris en temps réel et repli propre vers la photographie éditoriale. Les modèles `.glb` fournis dans `public/models/` sont des prototypes procéduraux honnêtement identifiés comme tels (`isProceduralDemo: true`).
 - **Parcours d’achat WhatsApp** : panier persistant, récapitulatif détaillé, calcul des montants et génération automatique du message de commande pré-rempli vers le numéro WhatsApp Business configuré.
 - **Espace d’administration** : gestion du catalogue, des stocks, des commandes, des rendez-vous, des messages de contact et des paramètres de boutique (`/admin`).
@@ -32,7 +32,7 @@ Application e-commerce éditoriale et vitrine 3D conçue avec **Next.js (App Rou
 ## Architecture du projet
 
 ```text
-maison-velin/
+WEARHOUSE_229/
 ├── docs/
 │   └── OWNER_CHECKLIST.md      # Liste des éléments à personnaliser avant lancement
 ├── public/
@@ -124,7 +124,7 @@ SUPABASE_SERVICE_ROLE_KEY=votre_cle_service_role_secrete
 ## Déploiement sur Vercel
 
 1. Poussez le dépôt sur GitHub, GitLab ou Bitbucket.
-2. Importez le projet dans **Vercel** et vérifiez que le dossier racine est bien `maison-velin`.
+2. Importez le projet dans **Vercel** et vérifiez que le dossier racine est bien `WEARHOUSE_229`.
 3. Configurez les variables d’environnement dans **Settings → Environment Variables** (`NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_DEFAULT_CURRENCY` et, si utilisé, les clés Supabase).
 4. Lancez le déploiement. Les URL canoniques, `sitemap.xml`, `robots.txt` et les aperçus Open Graph s’alignent automatiquement sur `NEXT_PUBLIC_SITE_URL`.
 5. Une fois le domaine personnalisé rattaché, soumettez `https://votre-domaine/sitemap.xml` dans **Google Search Console**.
@@ -137,7 +137,7 @@ SUPABASE_SERVICE_ROLE_KEY=votre_cle_service_role_secrete
 
 1. Placez les photographies du vêtement dans `public/images/` (format WebP ou JPEG optimisé, ratio portrait `4:5` recommandé).
 2. Ajoutez une entrée `SeedProductSpec` dans `PRODUCT_SPECS` avec :
-   - un `slug` unique et un `sku` unique (ex. `MV-019`) ;
+   - un `slug` unique et un `sku` unique (ex. `W229-019`) ;
    - les coloris avec leurs noms français et codes hexadécimaux exacts ;
    - la composition textile authentique, l’origine et les consignes d’entretien ;
    - le chemin `glbUrl` vers un fichier `.glb` existant dans `public/models/`.
@@ -188,4 +188,4 @@ Avant de considérer une version prête pour la production :
 - [ ] Toutes les images référencées dans `catalog-seed.ts` existent dans `public/images/`.
 - [ ] Tous les modèles `.glb` référencés existent dans `public/models/` et conservent un chargement fluide sur mobile.
 - [ ] Le partage d’une fiche produit sur WhatsApp affiche bien la photo, le nom et le prix.
-- [ ] L’ensemble des points de [`docs/OWNER_CHECKLIST.md`](docs/OWNER_CHECKLIST.md) est validé avec les vraies informations de la maison.
+- [ ] L’ensemble des points de [`docs/OWNER_CHECKLIST.md`](docs/OWNER_CHECKLIST.md) est validé avec les vraies informations de la boutique.

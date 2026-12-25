@@ -18,7 +18,7 @@ export interface MotionRevealProps
   immediate?: boolean;
 }
 
-const VELIN_EASE = [0.22, 1, 0.36, 1] as const;
+const WEARHOUSE_EASE = [0.22, 1, 0.36, 1] as const;
 
 function getOffset(direction: RevealDirection, distance: number) {
   switch (direction) {
@@ -86,7 +86,7 @@ export function MotionReveal({
       transition={{
         duration,
         delay,
-        ease: VELIN_EASE,
+        ease: WEARHOUSE_EASE,
       }}
       className={cn(className)}
       {...props}

@@ -1,4 +1,4 @@
-# Liste de personnalisation avant mise en ligne — Maison Vélin
+# Liste de personnalisation avant mise en ligne — WEARHOUSE_229
 
 Ce document regroupe tous les éléments de démonstration présents dans le projet que vous devez remplacer ou vérifier avant l’ouverture officielle de la boutique.
 
@@ -12,7 +12,7 @@ Ce document regroupe tous les éléments de démonstration présents dans le pro
 - [ ] **Logo & icônes** : remplacer le monogramme, `src/app/favicon.ico`, et ajouter des icônes PNG `192×192` et `512×512` dans `public/icons/` (puis les déclarer dans `src/app/manifest.ts`).
 - [ ] **Adresse physique** : remplacer l’adresse fictive de démonstration (`24 Rue de Turenne, 75004 Paris`) par votre véritable adresse (ou masquer l’adresse postale si la boutique vend uniquement en ligne).
 - [ ] **Horaires d’ouverture** : renseigner les jours et horaires exacts de votre boutique ou atelier.
-- [ ] **Email & téléphone** : remplacer `bonjour@maison-velin.example` et le numéro de démonstration par vos coordonnées actives.
+- [ ] **Email & téléphone** : remplacer `contact@wearhouse229.example` et le numéro de démonstration par vos coordonnées actives.
 - [ ] **Réseaux sociaux** : renseigner vos vrais profils (Instagram, TikTok, Pinterest, etc.) afin qu’ils soient repris dans le pied de page et les données structurées SEO (`sameAs`).
 
 ## 2. Commande & paiement WhatsApp
@@ -24,7 +24,7 @@ Ce document regroupe tous les éléments de démonstration présents dans le pro
 
 ## 3. Domaine, SEO & partage social
 
-- [ ] **Variable `NEXT_PUBLIC_SITE_URL`** : renseigner votre domaine de production exact (ex. `https://maison-velin.fr`, sans slash final) dans Vercel et dans `.env.local`.
+- [ ] **Variable `NEXT_PUBLIC_SITE_URL`** : renseigner votre domaine de production exact (ex. `https://wearhouse-229.vercel.app`, sans slash final) dans Vercel et dans `.env.local`.
 - [ ] **Image de partage (Open Graph / WhatsApp)** : vérifier que `/images/hero-editorial.jpg` (ou une image dédiée `1200×630` pixels) s’affiche bien lorsque vous partagez l’URL sur WhatsApp, Instagram, LinkedIn ou Facebook.
 - [ ] **Google Search Console** : vérifier la propriété du domaine et soumettre `https://votre-domaine/sitemap.xml`.
 - [ ] **Contrôle `robots.txt`** : vérifier que `/robots.txt` autorise bien l’indexation du catalogue tout en excluant `/admin` et `/api/`.
@@ -40,7 +40,7 @@ Ce document regroupe tous les éléments de démonstration présents dans le pro
 
 ## 5. Catalogue, prix & stocks
 
-- [ ] **Produits réels** : remplacer les 18 pièces de démonstration (`MV-001` à `MV-018`) par votre véritable catalogue.
+- [ ] **Produits réels** : remplacer les 18 pièces de démonstration (`W229-001` à `W229-018`) par votre véritable catalogue.
 - [ ] **Références (SKU)** : vérifier l’unicité des codes SKU et des slugs produit.
 - [ ] **Tarifs & devises** : contrôler les prix TTC, les éventuels prix barrés (`compareAtPrice`) et la devise affichée.
 - [ ] **Variantes & stocks** : ajuster les tailles, couleurs (noms et codes hexadécimaux exacts) et quantités disponibles par variante.

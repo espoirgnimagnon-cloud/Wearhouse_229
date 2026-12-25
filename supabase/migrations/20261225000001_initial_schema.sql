@@ -1,5 +1,5 @@
 -- =============================================================================
--- MAISON VÉLIN — Schéma PostgreSQL initial (Supabase)
+-- WEARHOUSE_229 — Schéma PostgreSQL initial (Supabase)
 -- Migration : 20261225000001_initial_schema.sql
 --
 -- Tables (14) :
@@ -478,18 +478,18 @@ create trigger appointments_set_updated_at
 -- -----------------------------------------------------------------------------
 create table if not exists public.store_settings (
   id text primary key default 'default' check (id = 'default'),
-  name text not null default 'MAISON VÉLIN',
+  name text not null default 'WEARHOUSE_229',
   tagline text not null default 'Tailoring sculptural & matières nobles',
   logo_url text not null default '',
   whatsapp_number text not null default '',
-  email text not null default 'atelier@maison-velin.example',
+  email text not null default 'contact@wearhouse229.example',
   phone text not null default '',
   address text not null default '',
   city text not null default 'Paris',
   country text not null default 'France',
   opening_hours jsonb not null default '[]'::jsonb,
   socials jsonb not null default '{}'::jsonb,
-  hero_title text not null default 'MAISON VÉLIN',
+  hero_title text not null default 'WEARHOUSE_229',
   hero_subtitle text not null default 'Silhouettes architecturales en 3D interactive.',
   hero_image_url text not null default '/images/hero-editorial.jpg',
   maps_embed_url text not null default '',

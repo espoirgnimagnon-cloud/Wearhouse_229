@@ -69,7 +69,7 @@ export function Button({
       aria-busy={loading || undefined}
       className={cn(
         "inline-flex shrink-0 items-center justify-center rounded-none font-sans font-medium uppercase whitespace-nowrap",
-        "transition-colors duration-200 ease-[var(--ease-velin)]",
+        "transition-colors duration-200 ease-[var(--ease-wearhouse)]",
         "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brass focus-visible:ring-offset-2 focus-visible:ring-offset-alabaster",
         "disabled:cursor-not-allowed disabled:opacity-50",
         variantClasses[variant],

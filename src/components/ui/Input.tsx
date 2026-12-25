@@ -14,7 +14,7 @@ interface BaseFieldProps {
 
 const fieldBaseClasses =
   "w-full rounded-none border border-border bg-ivory/75 px-3.5 font-sans text-[14px] text-obsidian " +
-  "placeholder:text-taupe-light transition-colors duration-200 ease-[var(--ease-velin)] " +
+  "placeholder:text-taupe-light transition-colors duration-200 ease-[var(--ease-wearhouse)] " +
   "hover:border-border-strong " +
   "focus:border-brass focus:bg-ivory focus:outline-none focus:ring-1 focus:ring-brass/40 " +
   "disabled:cursor-not-allowed disabled:bg-cream disabled:text-taupe disabled:opacity-75";

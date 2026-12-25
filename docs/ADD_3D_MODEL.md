@@ -1,6 +1,6 @@
 # Ajouter ou remplacer un modèle 3D (`.glb` / `.gltf`)
 
-Ce guide décrit la procédure officielle pour intégrer de véritables vêtements 3D (issus de **CLO3D**, **Marvelous Designer**, **Blender** ou d'un scan photogrammétrique retopologisé) dans le moteur WebGL/Three.js de **MAISON VÉLIN**.
+Ce guide décrit la procédure officielle pour intégrer de véritables vêtements 3D (issus de **CLO3D**, **Marvelous Designer**, **Blender** ou d'un scan photogrammétrique retopologisé) dans le moteur WebGL/Three.js de **WEARHOUSE_229**.
 
 ---
 
@@ -89,7 +89,7 @@ Vérifiez toujours le résultat dans [gltf-viewer.donmccurdy.com](https://gltf-v
 
 ---
 
-## 7. Intégrer le fichier dans MAISON VÉLIN
+## 7. Intégrer le fichier dans WEARHOUSE_229
 
 1. Déposez le fichier optimisé dans `public/models/nom-de-la-piece.glb` (ou téléversez-le via l'espace **Admin → Produits** vers Supabase Storage `product-models`).
 2. Mettez à jour l'objet `model3d` du produit :

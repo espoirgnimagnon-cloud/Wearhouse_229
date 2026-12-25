@@ -23,7 +23,7 @@ const SUGGESTED_QUERIES = [
   "Robe",
 ] as const;
 
-const VELIN_EASE = [0.22, 1, 0.36, 1] as const;
+const WEARHOUSE_EASE = [0.22, 1, 0.36, 1] as const;
 
 const emptySubscribe = () => () => {};
 
@@ -136,7 +136,7 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
             initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: -18 }}
             animate={{ opacity: 1, y: 0 }}
             exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -14 }}
-            transition={{ duration: prefersReducedMotion ? 0 : 0.3, ease: VELIN_EASE }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.3, ease: WEARHOUSE_EASE }}
             className="relative z-10 max-h-[88dvh] w-full overflow-y-auto border-b border-border bg-alabaster shadow-[0_24px_60px_-24px_rgba(20,19,17,0.28)]"
           >
             <div className="mv-container py-6 sm:py-8">
@@ -199,7 +199,7 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
                       ? "Recherche en cours…"
                       : query.trim()
                         ? `${totalCount} résultat${totalCount > 1 ? "s" : ""} pour « ${query.trim()} »`
-                        : "Sélection de la maison"}
+                        : "Sélection WEARHOUSE_229"}
                   </p>
                   <Link
                     href={viewAllHref}

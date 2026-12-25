@@ -59,7 +59,7 @@ async function CollectionsLoader() {
                       fill
                       priority={idx < 2}
                       sizes="(max-width: 768px) 100vw, 50vw"
-                      className="object-cover transition-transform duration-700 ease-[var(--ease-velin)] group-hover:scale-[1.03]"
+                      className="object-cover transition-transform duration-700 ease-[var(--ease-wearhouse)] group-hover:scale-[1.03]"
                     />
                   </div>
                   <div className="flex flex-1 flex-col justify-between p-6 sm:p-8">

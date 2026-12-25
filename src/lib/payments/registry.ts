@@ -14,7 +14,7 @@ const whatsappRequestProvider: PaymentProvider = {
   id: "whatsapp_request",
   label: "Demande via WhatsApp",
   description:
-    "Votre commande est enregistrée en attente, puis confirmée personnellement avec la maison sur WhatsApp.",
+    "Votre commande est enregistrée en attente, puis confirmée personnellement avec l'équipe WEARHOUSE_229 sur WhatsApp.",
   supportedMethods: ["whatsapp", "cash_on_delivery", "bank_transfer"],
   supportedCurrencies: ["EUR", "XOF"],
   availability: "active",
@@ -44,7 +44,7 @@ const whatsappRequestProvider: PaymentProvider = {
       requiresExternalRedirect: false,
       redirectUrl: whatsappUrl,
       message:
-        "Votre demande a bien été enregistrée en attente de validation. Finalisez l'échange avec un conseiller MAISON VÉLIN via WhatsApp.",
+        "Votre demande a bien été enregistrée en attente de validation. Finalisez l'échange avec un conseiller WEARHOUSE_229 via WhatsApp.",
       isRealCharge: false,
     };
   },

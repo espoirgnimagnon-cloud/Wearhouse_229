@@ -1,5 +1,5 @@
 -- =============================================================================
--- MAISON VÉLIN — Configuration des buckets Supabase Storage & politiques RLS
+-- WEARHOUSE_229 — Configuration des buckets Supabase Storage & politiques RLS
 -- À exécuter APRÈS la migration initiale (utilise private.is_admin()).
 --
 -- Buckets :

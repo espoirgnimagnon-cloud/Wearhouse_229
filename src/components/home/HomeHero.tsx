@@ -254,7 +254,7 @@ export function HomeHero({ settings }: HomeHeroProps) {
                         fill
                         priority={idx < 2}
                         sizes="(max-width: 640px) 44vw, 240px"
-                        className="object-contain transition-transform duration-500 ease-[var(--ease-velin)] group-hover:scale-[1.05]"
+                        className="object-contain transition-transform duration-500 ease-[var(--ease-wearhouse)] group-hover:scale-[1.05]"
                       />
                     </div>
                     <div className="mt-2 flex items-center justify-between gap-2 border-t border-[#E2E7EE] pt-2">

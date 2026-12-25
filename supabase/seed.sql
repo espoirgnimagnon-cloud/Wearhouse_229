@@ -1,5 +1,5 @@
 -- =============================================================================
--- MAISON VÉLIN — Données initiales idempotentes (ON CONFLICT DO NOTHING)
+-- WEARHOUSE_229 — Données initiales idempotentes (ON CONFLICT DO NOTHING)
 -- Aucun secret ni mot de passe admin n'est stocké ici.
 -- Pour promouvoir un utilisateur Supabase en admin :
 --   UPDATE public.profiles SET role = 'admin' WHERE email = 'votre@email.com';
@@ -14,11 +14,11 @@ insert into public.store_settings (
 )
 values (
   'default',
-  'MAISON VÉLIN',
+  'WEARHOUSE_229',
   'Tailoring sculptural & matières nobles',
   '/images/hero-editorial.jpg',
   '+33600000000',
-  'atelier@maison-velin.example',
+  'contact@wearhouse229.example',
   '+33 1 42 68 00 00',
   '24 Rue de Turenne',
   'Paris',
@@ -29,10 +29,10 @@ values (
     {"days": "Dimanche", "hours": "Sur rendez-vous privé"}
   ]'::jsonb,
   '{
-    "instagram": "https://instagram.com/maisonvelin",
-    "pinterest": "https://pinterest.com/maisonvelin"
+    "instagram": "https://instagram.com/wearhouse_229",
+    "pinterest": "https://pinterest.com/wearhouse_229"
   }'::jsonb,
-  'MAISON VÉLIN',
+  'WEARHOUSE_229',
   'Silhouettes architecturales, matières naturelles et essayage en 3D interactive.',
   '/images/hero-editorial.jpg',
   '',
@@ -58,7 +58,7 @@ values
   ('20000000-0000-4000-8000-000000000001', 'nocturne', 'Nocturne', 'Automne–Hiver 2026', 'Laines sombres, cuirs mats et lignes affûtées pour la nuit urbaine.', '/images/collection-nocturne.jpg', true, true, 1),
   ('20000000-0000-4000-8000-000000000002', 'atelier-denim', 'Atelier Denim', 'Capsule Permanente', 'Toiles selvedge japonaises et surpiqûres ton sur ton.', '/images/collection-atelier-denim.jpg', true, true, 2),
   ('20000000-0000-4000-8000-000000000003', 'matieres-brutes', 'Matières Brutes', 'Printemps–Été 2026', 'Lin lavé, coton organique épais et tonalités minérales.', '/images/collection-matieres-brutes.jpg', true, true, 3),
-  ('20000000-0000-4000-8000-000000000004', 'silhouette', 'Silhouette', 'Signature Maison', 'Les coupes iconiques de la maison pensées pour durer.', '/images/collection-silhouette.jpg', true, true, 4)
+  ('20000000-0000-4000-8000-000000000004', 'silhouette', 'Silhouette', 'Signature WEARHOUSE_229', 'Les coupes iconiques de la boutique pensées pour durer.', '/images/collection-silhouette.jpg', true, true, 4)
 on conflict (slug) do nothing;
 
 -- Produits de démonstration (alignés sur les visuels dans public/images)
@@ -72,7 +72,7 @@ values
   (
     '30000000-0000-4000-8000-000000000001',
     'manteau-solstice-camel',
-    'MV-MNT-001',
+    'W229-MNT-001',
     'Manteau Solstice Camel',
     'Manteau croisé long en drap de laine vierge double face.',
     'Taillé dans un drap de laine vierge double face italien de 560 g/m², le manteau Solstice structure la silhouette avec une épaule douce et un revers généreux. Coutures gansées main à l''intérieur.',
@@ -105,7 +105,7 @@ values
   (
     '30000000-0000-4000-8000-000000000002',
     'veste-atelier-selvedge',
-    'MV-DNM-002',
+    'W229-DNM-002',
     'Veste Atelier Selvedge',
     'Veste architecturale en denim brut japonais 14 oz.',
     'Confectionnée dans une toile selvedge tissée sur métier navette à Okayama, la veste Atelier se patine au fil du temps. Boutons mats en métal brossé et surpiqûres ton sur ton.',
@@ -136,7 +136,7 @@ values
   (
     '30000000-0000-4000-8000-000000000003',
     'blouson-nocturne-cuir',
-    'MV-CUR-003',
+    'W229-CUR-003',
     'Blouson Nocturne Cuir',
     'Blouson épuré en cuir d''agneau pleine fleur tannage végétal.',
     'Doté d''un col montant minimaliste et d''une coupe nette, ce blouson utilise un cuir d''agneau pleine fleur à la main souple et au fini semi-mat.',
@@ -168,7 +168,7 @@ values
   (
     '30000000-0000-4000-8000-000000000004',
     'chemise-lin-epure',
-    'MV-CHM-004',
+    'W229-CHM-004',
     'Chemise Lin Épure',
     'Chemise fluide en lin européen lavé à col officier discret.',
     'Tissée en Flandre puis prélavée pour un tomber naturel dès le premier porté, la chemise Épure associe respirabilité estivale et finitions tailleur en nacre véritable.',
@@ -200,7 +200,7 @@ values
   (
     '30000000-0000-4000-8000-000000000005',
     'pull-merinos-architecture',
-    'MV-MLL-005',
+    'W229-MLL-005',
     'Pull Mérinos Architecture',
     'Maille dense en laine mérinos extra-fine côtes anglaises.',
     'Tricoté sans couture superflue en laine mérinos extra-fine d''origine responsable, ce pull offre une tenue structurée et une chaleur légère.',
@@ -264,12 +264,12 @@ on conflict (product_id) do nothing;
 -- Variantes principales & stock initial
 insert into public.product_variants (id, product_id, sku, color_id, color_name, color_hex, size_id, size_code, price, is_available)
 values
-  ('60000000-0000-4000-8000-000000000001', '30000000-0000-4000-8000-000000000001', 'MV-MNT-001-CAM-M', 'camel', 'Camel', '#A67C52', 'size-m', 'M', 680.00, true),
-  ('60000000-0000-4000-8000-000000000002', '30000000-0000-4000-8000-000000000001', 'MV-MNT-001-CAM-L', 'camel', 'Camel', '#A67C52', 'size-l', 'L', 680.00, true),
-  ('60000000-0000-4000-8000-000000000003', '30000000-0000-4000-8000-000000000002', 'MV-DNM-002-IND-M', 'indigo-brut', 'Indigo Brut', '#2A384D', 'size-m', 'M', 340.00, true),
-  ('60000000-0000-4000-8000-000000000004', '30000000-0000-4000-8000-000000000003', 'MV-CUR-003-NOI-M', 'noir-mat', 'Noir Mat', '#161618', 'size-m', 'M', 920.00, true),
-  ('60000000-0000-4000-8000-000000000005', '30000000-0000-4000-8000-000000000004', 'MV-CHM-004-ECR-S', 'ecru', 'Écru', '#EDE6DA', 'size-s', 'S', 185.00, true),
-  ('60000000-0000-4000-8000-000000000006', '30000000-0000-4000-8000-000000000005', 'MV-MLL-005-TAU-M', 'taupe', 'Taupe', '#8D7F71', 'size-m', 'M', 260.00, true)
+  ('60000000-0000-4000-8000-000000000001', '30000000-0000-4000-8000-000000000001', 'W229-MNT-001-CAM-M', 'camel', 'Camel', '#A67C52', 'size-m', 'M', 680.00, true),
+  ('60000000-0000-4000-8000-000000000002', '30000000-0000-4000-8000-000000000001', 'W229-MNT-001-CAM-L', 'camel', 'Camel', '#A67C52', 'size-l', 'L', 680.00, true),
+  ('60000000-0000-4000-8000-000000000003', '30000000-0000-4000-8000-000000000002', 'W229-DNM-002-IND-M', 'indigo-brut', 'Indigo Brut', '#2A384D', 'size-m', 'M', 340.00, true),
+  ('60000000-0000-4000-8000-000000000004', '30000000-0000-4000-8000-000000000003', 'W229-CUR-003-NOI-M', 'noir-mat', 'Noir Mat', '#161618', 'size-m', 'M', 920.00, true),
+  ('60000000-0000-4000-8000-000000000005', '30000000-0000-4000-8000-000000000004', 'W229-CHM-004-ECR-S', 'ecru', 'Écru', '#EDE6DA', 'size-s', 'S', 185.00, true),
+  ('60000000-0000-4000-8000-000000000006', '30000000-0000-4000-8000-000000000005', 'W229-MLL-005-TAU-M', 'taupe', 'Taupe', '#8D7F71', 'size-m', 'M', 260.00, true)
 on conflict (sku) do nothing;
 
 insert into public.inventory (variant_id, quantity, reserved_quantity, low_stock_threshold)

@@ -1,13 +1,13 @@
-# MAISON VÉLIN — Système de Design & Charte Artistique
+# WEARHOUSE_229 — Système de Design & Charte Artistique
 
-> Direction artistique numérique pour une maison de mode contemporaine et studio 3D immersif.  
+> Direction artistique numérique pour la boutique WEARHOUSE_229 et son studio 3D immersif.  
 > Sobriété architecturale, respiration éditoriale, matières minérales et précision tactile.
 
 ---
 
 ## 1. Philosophie Visuelle
 
-MAISON VÉLIN repose sur quatre principes directeurs :
+WEARHOUSE_229 repose sur quatre principes directeurs :
 
 1. **Retenue lumineuse** — Aucun dégradé criard, aucune ombre portée lourde, aucune carte surchargée. La hiérarchie naît de l'espace blanc, du contraste typographique et de filets fins (`1px`).
 2. **Matières minérales & organiques** — Un fond albâtre/lin chaud évoque le papier coton et le travertin mat ; le laiton brossé intervient avec parcimonie comme un poinçon d'atelier.
@@ -114,7 +114,7 @@ Toujours appliquer `tabular-nums` sur les prix, compteurs de stock, quantités d
 ## 6. Animation Sobre & Accessibilité Motrice
 
 ### Courbes & Durées
-- **Courbe signature** : `cubic-bezier(0.22, 1, 0.36, 1)` (`--ease-velin`) — départ décidé, atterrissage soyeux sans rebond.
+- **Courbe signature** : `cubic-bezier(0.22, 1, 0.36, 1)` (`--ease-wearhouse`) — départ décidé, atterrissage soyeux sans rebond.
 - **Micro-interaction (hover, focus, couleur)** : `180ms–240ms`.
 - **Apparition éditoriale (`MotionReveal`)** : `550ms–700ms`, déplacement vertical subtil (`14px` max), déclenchement unique (`once: true`, marge `-48px`).
 - **Tiroirs & Modales** : ouverture `320ms–380ms`, fermeture `220ms–260ms`.
@@ -142,7 +142,7 @@ Toujours appliquer `tabular-nums` sur les prix, compteurs de stock, quantités d
 
 ## 8. Composants UI Fondamentaux (`src/components/ui`)
 
-- `BrandLogo` — Monogramme architectural `MV` + logotype `MAISON VÉLIN` (`dark`, `light`, `compact`).
+- `BrandLogo` — Monogramme architectural `W·229` + logotype `WEARHOUSE_229` (`dark`, `light`, `compact`).
 - `Button` — Actions primaires et secondaires (`primary`, `secondary`, `ghost`, `accent`, `whatsapp`, `outline`, `danger`), tailles `sm | md | lg`, état `loading` accessible.
 - `Badge` — Étiquettes fines (`default`, `new`, `limited`, `sale`, `demo3d`, `stock`, `status`).
 - `Input`, `Textarea`, `Select` — Champs minimalistes avec labels, aide contextuelle, erreurs ARIA et focus laiton brossé.

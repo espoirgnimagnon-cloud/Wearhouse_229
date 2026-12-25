@@ -1,5 +1,5 @@
 /**
- * MAISON VÉLIN — Presets caméra, détection WebGL et gestion de la mémoire GPU.
+ * WEARHOUSE_229 — Presets caméra, détection WebGL et gestion de la mémoire GPU.
  */
 
 import * as THREE from "three";
@@ -172,7 +172,7 @@ export function disposeObject3D(
     for (const mat of materials) {
       if (!mat) continue;
 
-      if (!preserveCached || !mat.userData?.isMaisonVelinFabric) {
+      if (!preserveCached || !mat.userData?.isWearhouseFabric) {
         const record = mat as unknown as Record<string, unknown>;
         for (const key of Object.keys(record)) {
           const val = record[key];

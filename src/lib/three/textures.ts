@@ -1,5 +1,5 @@
 /**
- * MAISON VÉLIN — Générateur procédural de textures PBR textiles (Canvas → Three.js)
+ * WEARHOUSE_229 — Générateur procédural de textures PBR textiles (Canvas → Three.js)
  *
  * Produit des maps seamless (normalMap, roughnessMap, aoMap) et des paramètres
  * physiques `MeshPhysicalMaterial` calibrés pour chaque `FabricType` afin
@@ -649,7 +649,7 @@ export function createFabricPhysicalMaterial(
     envMapIntensity: fabricType === "leather" || fabricType === "silk" ? 1.15 : 0.72,
   });
 
-  material.userData.isMaisonVelinFabric = true;
+  material.userData.isWearhouseFabric = true;
   material.userData.fabricType = fabricType;
   return material;
 }

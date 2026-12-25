@@ -246,13 +246,13 @@ function HangingGarmentCard({
           />
           <span
             className={cn(
-              "w-[1.5px] bg-[#0F1A2B]/80 transition-all duration-300 ease-[var(--ease-velin)]",
+              "w-[1.5px] bg-[#0F1A2B]/80 transition-all duration-300 ease-[var(--ease-wearhouse)]",
               isHovered && !reducedMotion ? "h-3 opacity-30" : "h-6 opacity-90"
             )}
           />
           <span
             className={cn(
-              "flex h-2 w-8 items-center justify-between rounded-[1px] border border-[#0F1A2B] bg-[#A67B52] px-1 transition-all duration-300 ease-[var(--ease-velin)]",
+              "flex h-2 w-8 items-center justify-between rounded-[1px] border border-[#0F1A2B] bg-[#A67B52] px-1 transition-all duration-300 ease-[var(--ease-wearhouse)]",
               isHovered && !reducedMotion
                 ? "-translate-y-1.5 opacity-35"
                 : "opacity-100"
@@ -277,7 +277,7 @@ function HangingGarmentCard({
             : "0 12px 28px -18px rgba(15, 26, 43, 0.2)",
         }}
         className={cn(
-          "group relative flex w-full cursor-pointer flex-col overflow-hidden rounded-sm border bg-white text-left transition-[transform,box-shadow,border-color] duration-300 ease-[var(--ease-velin)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E408A] focus-visible:ring-offset-2",
+          "group relative flex w-full cursor-pointer flex-col overflow-hidden rounded-sm border bg-white text-left transition-[transform,box-shadow,border-color] duration-300 ease-[var(--ease-wearhouse)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E408A] focus-visible:ring-offset-2",
           isHovered ? "border-[#1E408A]" : "border-[#E2E7EE]"
         )}
       >
@@ -301,7 +301,7 @@ function HangingGarmentCard({
               priority={index < 4}
               draggable={false}
               className={cn(
-                "select-none transition-transform duration-500 ease-[var(--ease-velin)]",
+                "select-none transition-transform duration-500 ease-[var(--ease-wearhouse)]",
                 cutout ? "object-contain" : "object-cover",
                 isHovered && !reducedMotion ? "scale-[1.06]" : "scale-100"
               )}
@@ -332,7 +332,7 @@ function HangingGarmentCard({
           {/* Bandeau action révélé au détachement */}
           <div
             className={cn(
-              "pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-2 bg-[#0F1A2B]/92 px-3 py-2.5 text-[#F5F7FA] backdrop-blur-sm transition-all duration-300 ease-[var(--ease-velin)]",
+              "pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-2 bg-[#0F1A2B]/92 px-3 py-2.5 text-[#F5F7FA] backdrop-blur-sm transition-all duration-300 ease-[var(--ease-wearhouse)]",
               isHovered
                 ? "translate-y-0 opacity-100"
                 : "translate-y-2 opacity-0"

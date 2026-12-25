@@ -287,7 +287,7 @@ export function AdminMessagesTab({
               <div className="flex flex-wrap gap-2">
                 {selected.phone && (
                   <a
-                    href={`https://wa.me/${sanitizeWhatsAppNumber(selected.phone)}?text=${encodeURIComponent(`Bonjour ${selected.name}, suite à votre message « ${selected.subject} » adressé à MAISON VÉLIN :`)}`}
+                    href={`https://wa.me/${sanitizeWhatsAppNumber(selected.phone)}?text=${encodeURIComponent(`Bonjour ${selected.name}, suite à votre message « ${selected.subject} » adressé à WEARHOUSE_229 :`)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex h-9 items-center gap-2 border border-whatsapp bg-whatsapp px-4 font-sans text-[11px] font-medium uppercase tracking-[0.14em] text-ivory transition-colors hover:bg-whatsapp-hover"

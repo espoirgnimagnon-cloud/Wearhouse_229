@@ -1,4 +1,4 @@
-# MAISON VÉLIN — Rapport Qualité, Sécurité & Performance (QA)
+# WEARHOUSE_229 — Rapport Qualité, Sécurité & Performance (QA)
 
 - **Date de vérification** : 25 décembre 2026
 - **Environnement** : Windows (PowerShell 5.1), Node.js `v24.21.0`, Next.js `16.5.3` (Turbopack, `cacheComponents: true`, `partialPrefetching: true`), React `19.3.1`, TypeScript `^5`

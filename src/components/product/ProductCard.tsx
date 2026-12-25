@@ -66,7 +66,7 @@ export function ProductCard({
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       className={cn(
-        "group relative flex h-full flex-col overflow-hidden rounded-sm border border-[#E2E7EE] bg-white transition-all duration-300 ease-[var(--ease-velin)] hover:-translate-y-1 hover:border-[#0F1A2B]/70 hover:shadow-[0_20px_42px_-24px_rgba(15,26,43,0.32)]",
+        "group relative flex h-full flex-col overflow-hidden rounded-sm border border-[#E2E7EE] bg-white transition-all duration-300 ease-[var(--ease-wearhouse)] hover:-translate-y-1 hover:border-[#0F1A2B]/70 hover:shadow-[0_20px_42px_-24px_rgba(15,26,43,0.32)]",
         className
       )}
     >
@@ -90,7 +90,7 @@ export function ProductCard({
                 priority={priority}
                 sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                 className={cn(
-                  "transition-all duration-500 ease-[var(--ease-velin)]",
+                  "transition-all duration-500 ease-[var(--ease-wearhouse)]",
                   primaryIsCutout ? "object-contain" : "object-cover",
                   secondaryImage && hovered
                     ? "scale-[0.98] opacity-0"
@@ -104,7 +104,7 @@ export function ProductCard({
                   fill
                   sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                   className={cn(
-                    "transition-all duration-500 ease-[var(--ease-velin)]",
+                    "transition-all duration-500 ease-[var(--ease-wearhouse)]",
                     secondaryIsCutout ? "object-contain" : "object-cover",
                     hovered ? "scale-[1.02] opacity-100" : "scale-100 opacity-0"
                   )}

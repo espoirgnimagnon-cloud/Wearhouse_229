@@ -1320,7 +1320,7 @@ export function AdminProductsTab({
                   onChange={(event) =>
                     setForm((prev) => ({ ...prev, sku: event.target.value }))
                   }
-                  placeholder="MV-MNT-001"
+                  placeholder="W229-TSH-001"
                   error={fieldErrors.sku?.[0]}
                 />
               </div>

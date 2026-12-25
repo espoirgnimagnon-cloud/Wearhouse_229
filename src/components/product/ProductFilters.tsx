@@ -35,7 +35,7 @@ export interface ProductFiltersProps {
 }
 
 const SORT_OPTIONS: { value: ProductSortOption; label: string }[] = [
-  { value: "featured", label: "Sélection de la maison" },
+  { value: "featured", label: "Sélection WEARHOUSE_229" },
   { value: "newest", label: "Nouveautés" },
   { value: "price_asc", label: "Prix croissant" },
   { value: "price_desc", label: "Prix décroissant" },

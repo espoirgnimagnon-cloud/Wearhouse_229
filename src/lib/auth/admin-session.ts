@@ -255,7 +255,7 @@ export async function authenticateAdmin(params: {
   // Mode démonstration local : exige DEMO_ADMIN_PASSWORD dans l'environnement
   const configuredPassword = process.env.DEMO_ADMIN_PASSWORD?.trim();
   const configuredEmail = (
-    process.env.DEMO_ADMIN_EMAIL?.trim() || "admin@maison-velin.local"
+    process.env.DEMO_ADMIN_EMAIL?.trim() || "admin@wearhouse229.local"
   ).toLowerCase();
 
   if (!configuredPassword) {

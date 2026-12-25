@@ -1,6 +1,6 @@
-# Conventions de Code & Contrats — MAISON VÉLIN
+# Conventions de Code & Contrats — WEARHOUSE_229
 
-Ce document définit les règles d'ingénierie obligatoires pour tous les agents et développeurs intervenant sur `maison-velin`.
+Ce document définit les règles d'ingénierie obligatoires pour tous les agents et développeurs intervenant sur `WEARHOUSE_229`.
 
 ---
 

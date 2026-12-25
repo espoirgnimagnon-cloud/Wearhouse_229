@@ -37,7 +37,7 @@ const sizeClasses: Record<ModalSize, string> = {
   full: "max-w-[calc(100vw-2rem)] h-[calc(100dvh-2rem)]",
 };
 
-const VELIN_EASE = [0.22, 1, 0.36, 1] as const;
+const WEARHOUSE_EASE = [0.22, 1, 0.36, 1] as const;
 
 const emptySubscribe = () => () => {};
 
@@ -134,7 +134,7 @@ export function Modal({
             }
             transition={{
               duration: prefersReducedMotion ? 0 : 0.3,
-              ease: VELIN_EASE,
+              ease: WEARHOUSE_EASE,
             }}
             className={cn(
               "relative z-10 flex max-h-[calc(100dvh-2rem)] w-full flex-col overflow-hidden",

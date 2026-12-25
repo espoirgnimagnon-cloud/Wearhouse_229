@@ -1,4 +1,4 @@
-# Architecture Logicielle — MAISON VÉLIN
+# Architecture Logicielle — WEARHOUSE_229
 
 > Boutique de mode 3D immersive haut de gamme construite avec **Next.js 16 (App Router)**, **React 19**, **TypeScript strict**, **Tailwind CSS v4**, **Three.js / React Three Fiber** et **Supabase** (avec repli démonstration automatique).
 
@@ -6,7 +6,7 @@
 
 ## 1. Vue d'ensemble
 
-MAISON VÉLIN sépare strictement :
+WEARHOUSE_229 sépare strictement :
 1. **La couche de présentation (UI & Pages App Router)** : composants Server/Client au rendu éditorial luxe.
 2. **Le moteur 3D modulaire** : inspection temps réel des vêtements (GLB/GLTF réels ou silhouettes procédurales haute fidélité avec matériaux PBR réalistes par tissu).
 3. **La couche domaine & validation** : types stricts partagés (`src/types/index.ts`), constantes (`src/lib/constants.ts`), schémas de validation et formatage (`src/lib/utils.ts`).
@@ -31,7 +31,7 @@ flowchart TD
 ## 2. Arborescence cible
 
 ```text
-maison-velin/
+WEARHOUSE_229/
 ├── docs/
 │   ├── ARCHITECTURE.md
 │   └── CONVENTIONS.md
@@ -142,7 +142,7 @@ flowchart LR
 
 ## 7. Architecture de Paiement Extensible
 
-Les commandes fonctionnent immédiatement via **WhatsApp** (`whatsappUrl` généré avec récapitulatif et référence `MV-CMD-...`) et **paiement à la livraison** (`cash_on_delivery`).
+Les commandes fonctionnent immédiatement via **WhatsApp** (`whatsappUrl` généré avec récapitulatif et référence `W229-CMD-...`) et **paiement à la livraison** (`cash_on_delivery`).
 
 Le contrat `PaymentMethod` prévoit déjà l'ajout sans refonte de :
 - `mobile_money` (ex. Orange Money, Wave, MTN MoMo)

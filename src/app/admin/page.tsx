@@ -17,7 +17,7 @@ import type { DataSourceKind } from "@/types";
 
 export const metadata: Metadata = {
   title: "Administration",
-  description: "Espace d'administration sécurisé MAISON VÉLIN.",
+  description: "Espace d'administration sécurisé WEARHOUSE_229.",
   robots: {
     index: false,
     follow: false,

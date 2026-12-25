@@ -65,13 +65,13 @@ export function slugify(input: string): string {
 
 /**
  * Génère une référence lisible unique pour commandes et rendez-vous.
- * Exemple : `MV-CMD-202612-8F3K2A`.
+ * Exemple : `W229-CMD-202612-8F3K2A`.
  */
-export function generateReference(prefix = "MV"): string {
+export function generateReference(prefix = "W229"): string {
   const cleanPrefix = prefix
     .toUpperCase()
     .replace(/[^A-Z0-9]/g, "")
-    .slice(0, 6) || "MV";
+    .slice(0, 8) || "W229";
   const now = new Date();
   const year = now.getUTCFullYear();
   const month = String(now.getUTCMonth() + 1).padStart(2, "0");

@@ -151,7 +151,7 @@ interface DragState {
 }
 
 /**
- * Classifie chaque mesh du fichier `.glb` selon les conventions MAISON VÉLIN
+ * Classifie chaque mesh du fichier `.glb` selon les conventions WEARHOUSE_229
  * (`fabric_*`, `hardware_*`, `lining`, `trim`).
  */
 function classifyMesh(mesh: THREE.Mesh): {

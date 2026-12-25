@@ -277,7 +277,7 @@ export function AdminSettingsTab({
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Input
-            label="Nom de la maison"
+            label="Nom de la boutique"
             required
             value={form.name}
             onChange={(event) =>

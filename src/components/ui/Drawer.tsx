@@ -37,7 +37,7 @@ const sizeClasses: Record<DrawerSize, string> = {
   lg: "w-full max-w-[540px]",
 };
 
-const VELIN_EASE = [0.22, 1, 0.36, 1] as const;
+const WEARHOUSE_EASE = [0.22, 1, 0.36, 1] as const;
 
 const emptySubscribe = () => () => {};
 
@@ -129,7 +129,7 @@ export function Drawer({
             exit={prefersReducedMotion ? { opacity: 0 } : { x: hiddenX }}
             transition={{
               duration: prefersReducedMotion ? 0 : 0.34,
-              ease: VELIN_EASE,
+              ease: WEARHOUSE_EASE,
             }}
             className={cn(
               "relative z-10 flex h-[100dvh] flex-col bg-alabaster text-obsidian",

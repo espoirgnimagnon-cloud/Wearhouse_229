@@ -1,5 +1,5 @@
 /**
- * MAISON VÉLIN — Suite de vérifications automatisées (smoke-check)
+ * WEARHOUSE_229 — Suite de vérifications automatisées (smoke-check)
  *
  * Exécution : node tests/smoke-check.mjs
  * Vérifie de manière rigoureuse :
@@ -129,7 +129,7 @@ async function loadTsModule(relPath) {
 }
 
 async function main() {
-  console.log("=== MAISON VÉLIN — Smoke Check ===\n");
+  console.log("=== WEARHOUSE_229 — Smoke Check ===\n");
 
   const utils = await loadTsModule("src/lib/utils.ts");
   const whatsapp = await loadTsModule("src/lib/whatsapp.ts");
@@ -184,13 +184,13 @@ async function main() {
     const rawUrl = whatsapp.buildWhatsAppProductUrl({
       whatsappNumber: "+33 6 99 88 77 66",
       productName: "Manteau croisé Soren",
-      sku: "MV-001-CAM-M",
+      sku: "W229-001-CAM-M",
       price: 890,
       currency: "EUR",
       color: "Camel",
       size: "M",
       quantity: 2,
-      productUrl: "https://maison-velin.example/produits/manteau-croise-soren",
+      productUrl: "https://wearhouse-229.vercel.app/produits/manteau-croise-soren",
       inquiryType: "order",
     });
 
@@ -199,7 +199,7 @@ async function main() {
     assert.equal(parsed.pathname, "/33699887766");
     const text = (parsed.searchParams.get("text") ?? "").replace(/\u202F|\u00A0/g, " ");
     assert.match(text, /Manteau croisé Soren/);
-    assert.match(text, /MV-001-CAM-M/);
+    assert.match(text, /W229-001-CAM-M/);
     assert.match(text, /890,00 €/);
     assert.match(text, /1 780,00 €/);
     assert.match(text, /Camel/);
@@ -210,14 +210,14 @@ async function main() {
   test("buildWhatsAppCartUrl inclut tous les articles, SKU, quantités, couleurs, tailles et total", () => {
     const rawUrl = whatsapp.buildWhatsAppCartUrl({
       whatsappNumber: "+221 77 000 00 00",
-      orderReference: "MV-CMD-202612-ABCDEF",
+      orderReference: "W229-CMD-202612-ABCDEF",
       customerName: "Aïcha Diop",
       customerCity: "Dakar",
       currency: "XOF",
       items: [
         {
           name: "Veste en denim brute Turenne",
-          sku: "MV-003-IND-L",
+          sku: "W229-003-IND-L",
           price: 220000,
           currency: "XOF",
           quantity: 1,
@@ -226,7 +226,7 @@ async function main() {
         },
         {
           name: "Chemise en lin lavé Alba",
-          sku: "MV-005-ECR-S",
+          sku: "W229-005-ECR-S",
           price: 145000,
           currency: "XOF",
           quantity: 2,
@@ -240,13 +240,13 @@ async function main() {
     assert.equal(parsed.origin, "https://wa.me");
     assert.equal(parsed.pathname, "/221770000000");
     const text = (parsed.searchParams.get("text") ?? "").replace(/\u202F|\u00A0/g, " ");
-    assert.match(text, /MV-CMD-202612-ABCDEF/);
+    assert.match(text, /W229-CMD-202612-ABCDEF/);
     assert.match(text, /Veste en denim brute Turenne/);
-    assert.match(text, /MV-003-IND-L/);
+    assert.match(text, /W229-003-IND-L/);
     assert.match(text, /Indigo brut/);
     assert.match(text, /Taille: L/);
     assert.match(text, /Chemise en lin lavé Alba/);
-    assert.match(text, /MV-005-ECR-S/);
+    assert.match(text, /W229-005-ECR-S/);
     assert.match(text, /Qté: 2/);
     assert.match(text, /510 000 FCFA/);
     assert.match(text, /Aïcha Diop/);

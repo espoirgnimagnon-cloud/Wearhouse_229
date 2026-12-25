@@ -1,5 +1,5 @@
 /**
- * Types stricts partagés de l'écosystème MAISON VÉLIN.
+ * Types stricts partagés de l'écosystème WEARHOUSE_229.
  * Contrat central entre le frontend, le moteur 3D, les repositories (Supabase / démo)
  * et les routes API Next.js App Router.
  */

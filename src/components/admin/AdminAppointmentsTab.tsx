@@ -187,7 +187,7 @@ export function AdminAppointmentsTab({
     const message = [
       `Bonjour ${apt.customerName},`,
       "",
-      `Concernant votre demande de rendez-vous ${apt.reference} chez MAISON VÉLIN :`,
+      `Concernant votre demande de rendez-vous ${apt.reference} chez WEARHOUSE_229 :`,
       `• Prestation : ${serviceLabel}`,
       `• Date souhaitée : ${formatDateFr(apt.preferredDate)} à ${apt.preferredSlot}`,
       `• Statut actuel : ${statusLabel}`,

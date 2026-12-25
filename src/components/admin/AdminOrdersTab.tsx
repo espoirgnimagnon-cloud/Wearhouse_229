@@ -97,7 +97,7 @@ function buildOrderWhatsAppUrl(order: Order): string {
   const lines = [
     `Bonjour ${order.customerName},`,
     "",
-    `Suite à votre commande ${order.reference} chez MAISON VÉLIN :`,
+    `Suite à votre commande ${order.reference} chez WEARHOUSE_229 :`,
     `• Statut : ${statusLabel}`,
     `• Total : ${formatPrice(order.total, order.currency)}`,
     `• Articles : ${order.items.map((item) => `${item.quantity}x ${item.productName} (${item.sizeCode})`).join(", ")}`,

@@ -98,7 +98,7 @@ export function HomeCollections({ collections }: HomeCollectionsProps) {
                           alt={collection.name}
                           fill
                           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                          className="object-contain transition-transform duration-500 ease-[var(--ease-velin)] group-hover:scale-[1.06]"
+                          className="object-contain transition-transform duration-500 ease-[var(--ease-wearhouse)] group-hover:scale-[1.06]"
                         />
                       </div>
                     </div>
@@ -133,7 +133,7 @@ export function HomeCollections({ collections }: HomeCollectionsProps) {
                           alt={card.title}
                           fill
                           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                          className="object-contain transition-transform duration-500 ease-[var(--ease-velin)] group-hover:scale-[1.06]"
+                          className="object-contain transition-transform duration-500 ease-[var(--ease-wearhouse)] group-hover:scale-[1.06]"
                         />
                       </div>
                     </div>

@@ -26,7 +26,7 @@ export interface AdminLoginFormProps {
 export function AdminLoginForm({
   demoHint,
   dataSource,
-  storeName = "MAISON VÉLIN",
+  storeName = "WEARHOUSE_229",
 }: AdminLoginFormProps) {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -230,7 +230,7 @@ export function AdminLoginForm({
                 name="email"
                 autoComplete="email"
                 required
-                placeholder="admin@maison-velin.local"
+                placeholder="admin@wearhouse229.local"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 leftIcon={<Mail className="h-4 w-4" />}

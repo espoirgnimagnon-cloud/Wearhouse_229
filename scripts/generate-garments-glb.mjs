@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * MAISON VÉLIN — Générateur autonome de modèles 3D binaires glTF 2.0 (.glb)
+ * WEARHOUSE_229 — Générateur autonome de modèles 3D binaires glTF 2.0 (.glb)
  *
  * Génère 8 silhouettes haute-couture procédurales riches en subdivisions,
  * volumes anatomiques, cols, revers, manches courbées, poignets, poches,
@@ -2038,8 +2038,8 @@ function encodeGLB(garment) {
   const gltfJson = {
     asset: {
       version: "2.0",
-      generator: "MAISON VÉLIN Procedural glTF 2.0 Generator",
-      copyright: "MAISON VÉLIN",
+      generator: "WEARHOUSE_229 Procedural glTF 2.0 Generator",
+      copyright: "WEARHOUSE_229",
     },
     scene: 0,
     scenes: [{ name: name, nodes: [rootNodeIdx] }],
@@ -2090,7 +2090,7 @@ function main() {
     buildRobeDrapee,
   ];
 
-  console.log(`\nMAISON VÉLIN — Génération de ${builders.length} modèles glTF 2.0 (.glb)\n`);
+  console.log(`\nWEARHOUSE_229 — Génération de ${builders.length} modèles glTF 2.0 (.glb)\n`);
 
   for (const build of builders) {
     const garment = build();

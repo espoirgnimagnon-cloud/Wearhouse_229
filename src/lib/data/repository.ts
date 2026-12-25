@@ -100,7 +100,7 @@ function mapCollectionRow(row: Record<string, unknown>): Collection {
 
 function mapSettingsRow(row: Record<string, unknown>): StoreSettings {
   return {
-    name: String(row.name ?? "Maison Vélin"),
+    name: String(row.name ?? "WEARHOUSE_229"),
     tagline: String(row.tagline ?? ""),
     logoUrl: String(row.logo_url ?? ""),
     whatsappNumber: String(row.whatsapp_number ?? ""),
@@ -1410,7 +1410,7 @@ export async function createOrder(
 ): Promise<RepoResult<Order>> {
   const settingsRes = await getStoreSettings();
   const settings = settingsRes.data;
-  const reference = generateReference("MV-CMD");
+  const reference = generateReference("W229-CMD");
   const now = new Date().toISOString();
 
   // Résolution des lignes produits côté serveur (source autoritative)
@@ -1697,7 +1697,7 @@ export async function getAppointmentById(
 export async function createAppointment(
   input: CreateAppointmentInput,
 ): Promise<RepoResult<Appointment>> {
-  const reference = generateReference("MV-RDV");
+  const reference = generateReference("W229-RDV");
   const now = new Date().toISOString();
 
   if (getActiveSource() === "supabase") {
