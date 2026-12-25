@@ -1,6 +1,9 @@
 /**
- * Générateurs de métadonnées Next.js (SEO Google + Open Graph WhatsApp/Facebook + Twitter Card)
- * pour Wearhouse_229 — Cotonou, Bénin (100 % FCFA / XOF).
+ * Générateurs de métadonnées Next.js (SEO + aperçu de partage minimaliste).
+ *
+ * Préférence explicite du propriétaire :
+ * lorsqu'un lien Wearhouse_229 est partagé (WhatsApp, Facebook, Telegram, iMessage, X…),
+ * seul le logo de la marque s'affiche — aucune description ni photo produit.
  */
 
 import type { Metadata } from "next";
@@ -9,11 +12,11 @@ import { FABRIC_LABELS, FIT_LABELS } from "@/lib/constants";
 import { formatPrice } from "@/lib/utils";
 import type { Collection, Product, StoreSettings } from "@/types";
 
-const DEFAULT_HERO_IMAGE = "/images/wearhouse/fighting-68-bears-navy.jpg";
+export const OG_LOGO_PATH = "/images/wearhouse-og-logo.png";
 
 function toAbsoluteUrl(pathOrUrl: string | undefined, siteUrl: string): string {
   const base = siteUrl.replace(/\/+$/, "");
-  if (!pathOrUrl) return `${base}${DEFAULT_HERO_IMAGE}`;
+  if (!pathOrUrl) return `${base}${OG_LOGO_PATH}`;
   if (pathOrUrl.startsWith("http://") || pathOrUrl.startsWith("https://")) {
     return pathOrUrl;
   }
@@ -21,38 +24,60 @@ function toAbsoluteUrl(pathOrUrl: string | undefined, siteUrl: string): string {
   return `${base}${normalizedPath}`;
 }
 
+function buildLogoOnlySocial(siteName: string, url: string, siteUrl: string) {
+  const logoUrl = toAbsoluteUrl(OG_LOGO_PATH, siteUrl);
+
+  return {
+    openGraph: {
+      type: "website" as const,
+      locale: "fr_BJ",
+      url,
+      siteName,
+      title: siteName,
+      description: "",
+      images: [
+        {
+          url: logoUrl,
+          width: 1200,
+          height: 630,
+          type: "image/png",
+          alt: siteName,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image" as const,
+      title: siteName,
+      description: "",
+      images: [logoUrl],
+    },
+  };
+}
+
 /**
  * Métadonnées globales du site (layout racine).
- * Optimisées pour Google, WhatsApp, Facebook et Twitter Card.
+ * Aperçu de partage : logo Wearhouse_229 uniquement, sans description.
  */
 export function buildSiteMetadata(settings: StoreSettings): Metadata {
   const siteUrl = getSiteUrl();
   const siteName = settings.name.trim() || "Wearhouse_229";
-  const tagline = settings.tagline.trim() || "T-shirts Vintage & Baggy · Cotonou, Bénin";
-  const defaultTitle = `${siteName} — T-shirts 4 000 FCFA · Pantalons 7 000 FCFA`;
-  const description =
-    settings.heroSubtitle ||
-    "Wearhouse_229 à Cotonou, Bénin. T-shirts vintage & sport à 4 000 FCFA, pantalons baggy à 7 000 FCFA. Visualisez chaque pièce en 3D souple et commandez directement sur WhatsApp.";
-  const ogImageUrl = toAbsoluteUrl(settings.heroImageUrl || DEFAULT_HERO_IMAGE, siteUrl);
+  const social = buildLogoOnlySocial(siteName, siteUrl, siteUrl);
 
   return {
     metadataBase: new URL(siteUrl),
     title: {
-      default: defaultTitle,
+      default: siteName,
       template: `%s | ${siteName}`,
     },
-    description,
+    description: "",
     applicationName: siteName,
     keywords: [
       siteName,
       "Wearhouse 229",
       "streetwear Cotonou",
-      "friperie vintage Bénin",
+      "vintage Bénin",
       "t-shirts vintage 4000 FCFA",
       "pantalon baggy 7000 FCFA",
-      "t-shirt ringer Cotonou",
-      "t-shirt raglan Bénin",
-      "boutique vêtements Cotonou WhatsApp",
     ],
     authors: [{ name: siteName }],
     creator: siteName,
@@ -69,28 +94,7 @@ export function buildSiteMetadata(settings: StoreSettings): Metadata {
         "fr-FR": siteUrl,
       },
     },
-    openGraph: {
-      type: "website",
-      locale: "fr_BJ",
-      url: siteUrl,
-      siteName,
-      title: defaultTitle,
-      description,
-      images: [
-        {
-          url: ogImageUrl,
-          width: 1200,
-          height: 630,
-          alt: `${siteName} — ${tagline}`,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: defaultTitle,
-      description,
-      images: [ogImageUrl],
-    },
+    ...social,
     robots: {
       index: true,
       follow: true,
@@ -107,7 +111,7 @@ export function buildSiteMetadata(settings: StoreSettings): Metadata {
 
 /**
  * Métadonnées dédiées à une fiche produit Wearhouse_229.
- * Aperçu riche FCFA pensé pour le partage WhatsApp & Facebook.
+ * Aperçu de partage : logo Wearhouse_229 uniquement, sans description.
  */
 export function buildProductMetadata(
   product: Product,
@@ -116,54 +120,18 @@ export function buildProductMetadata(
   const siteUrl = getSiteUrl();
   const siteName = settings.name.trim() || "Wearhouse_229";
   const canonicalUrl = `${siteUrl}/produits/${encodeURIComponent(product.slug)}`;
-  const primaryImage =
-    product.images.find((img) => img.isPrimary) ?? product.images[0];
-  const imageUrl = toAbsoluteUrl(primaryImage?.url, siteUrl);
   const priceLabel = formatPrice(product.price, product.currency);
   const fabricLabel = FABRIC_LABELS[product.fabricType];
   const fitLabel = FIT_LABELS[product.fit].toLowerCase();
-
-  const title = `${product.name} — ${priceLabel}`;
-  const description = `${product.shortDescription} Matière : ${fabricLabel}, coupe ${fitLabel}. Disponible à Cotonou chez ${siteName} : aperçu 3D souple et commande directe sur WhatsApp.`;
-
-  const ogImages = product.images.slice(0, 4).map((img) => ({
-    url: toAbsoluteUrl(img.url, siteUrl),
-    width: 1080,
-    height: 1080,
-    alt: img.alt || product.name,
-  }));
+  const social = buildLogoOnlySocial(siteName, canonicalUrl, siteUrl);
 
   return {
-    title,
-    description,
+    title: `${product.name} — ${priceLabel}`,
+    description: `${product.name} (${fabricLabel}, coupe ${fitLabel}) — ${priceLabel}.`,
     alternates: {
       canonical: canonicalUrl,
     },
-    openGraph: {
-      type: "website",
-      locale: "fr_BJ",
-      url: canonicalUrl,
-      siteName,
-      title: `${product.name} (${priceLabel}) | ${siteName}`,
-      description,
-      images:
-        ogImages.length > 0
-          ? ogImages
-          : [
-              {
-                url: imageUrl,
-                width: 1080,
-                height: 1080,
-                alt: product.name,
-              },
-            ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: `${product.name} — ${priceLabel} | ${siteName}`,
-      description,
-      images: [imageUrl],
-    },
+    ...social,
     other: {
       "product:price:amount": String(product.price),
       "product:price:currency": product.currency,
@@ -176,6 +144,7 @@ export function buildProductMetadata(
 
 /**
  * Métadonnées dédiées à une page de collection Wearhouse_229.
+ * Aperçu de partage : logo Wearhouse_229 uniquement, sans description.
  */
 export function buildCollectionMetadata(
   collection: Collection,
@@ -184,45 +153,17 @@ export function buildCollectionMetadata(
   const siteUrl = getSiteUrl();
   const siteName = settings.name.trim() || "Wearhouse_229";
   const canonicalUrl = `${siteUrl}/collections/${encodeURIComponent(collection.slug)}`;
-  const imageUrl = toAbsoluteUrl(
-    collection.heroImageUrl ?? settings.heroImageUrl ?? DEFAULT_HERO_IMAGE,
-    siteUrl
-  );
-
   const title = collection.season
     ? `${collection.name} — ${collection.season}`
     : collection.name;
-  const description =
-    collection.description ||
-    `Découvrez la sélection ${collection.name} chez ${siteName} (Cotonou, Bénin) : t-shirts 4 000 FCFA · pantalons baggy 7 000 FCFA.`;
+  const social = buildLogoOnlySocial(siteName, canonicalUrl, siteUrl);
 
   return {
     title,
-    description,
+    description: "",
     alternates: {
       canonical: canonicalUrl,
     },
-    openGraph: {
-      type: "website",
-      locale: "fr_BJ",
-      url: canonicalUrl,
-      siteName,
-      title: `${title} | ${siteName}`,
-      description,
-      images: [
-        {
-          url: imageUrl,
-          width: 1080,
-          height: 1080,
-          alt: `${collection.name} — ${siteName}`,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: `${title} | ${siteName}`,
-      description,
-      images: [imageUrl],
-    },
+    ...social,
   };
 }

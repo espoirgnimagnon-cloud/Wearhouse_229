@@ -7,8 +7,28 @@ import { getCategories, getProducts } from "@/lib/data/repository";
 
 export const metadata: Metadata = {
   title: "Boutique",
-  description:
-    "Découvrez le vestiaire Wearhouse_229 : t-shirts vintage & sport à 4 000 FCFA et pantalons baggy à 7 000 FCFA. Choisissez votre taille et commandez directement sur WhatsApp (+229 99 99 91 01).",
+  description: "",
+  openGraph: {
+    title: "Wearhouse_229",
+    description: "",
+    type: "website",
+    locale: "fr_BJ",
+    images: [
+      {
+        url: "/images/wearhouse-og-logo.png",
+        width: 1200,
+        height: 630,
+        type: "image/png",
+        alt: "Wearhouse_229",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Wearhouse_229",
+    description: "",
+    images: ["/images/wearhouse-og-logo.png"],
+  },
 };
 
 async function BoutiqueLoader() {

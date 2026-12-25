@@ -10,14 +10,27 @@ import type { Product } from "@/types";
 
 export const metadata: Metadata = {
   title: "La Scène — Visualisation 3D",
-  description:
-    "Parcourez les vrais vêtements Wearhouse_229 sur notre scène interactive. Détachez un habit, tournez-le, bougez-le et secouez-le en 3D souple. T-shirts 4 000 FCFA · Pantalons 7 000 FCFA.",
+  description: "",
   openGraph: {
-    title: "La Scène — Visualisation 3D | Wearhouse_229",
-    description:
-      "Vraies photos mappées en 3D souple : tourner, bouger, secouer, choisir sa taille et commander directement sur WhatsApp (+229 99 99 91 01).",
+    title: "Wearhouse_229",
+    description: "",
     type: "website",
     locale: "fr_BJ",
+    images: [
+      {
+        url: "/images/wearhouse-og-logo.png",
+        width: 1200,
+        height: 630,
+        type: "image/png",
+        alt: "Wearhouse_229",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Wearhouse_229",
+    description: "",
+    images: ["/images/wearhouse-og-logo.png"],
   },
 };
 

@@ -9,8 +9,28 @@ import { getCollections } from "@/lib/data/repository";
 
 export const metadata: Metadata = {
   title: "Collections",
-  description:
-    "Explorez les capsules Wearhouse_229 : Vintage Athletic, Raglan & Street Cuts et Baggy Denim. T-shirts à 4 000 FCFA, pantalons à 7 000 FCFA.",
+  description: "",
+  openGraph: {
+    title: "Wearhouse_229",
+    description: "",
+    type: "website",
+    locale: "fr_BJ",
+    images: [
+      {
+        url: "/images/wearhouse-og-logo.png",
+        width: 1200,
+        height: 630,
+        type: "image/png",
+        alt: "Wearhouse_229",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Wearhouse_229",
+    description: "",
+    images: ["/images/wearhouse-og-logo.png"],
+  },
 };
 
 async function CollectionsLoader() {
