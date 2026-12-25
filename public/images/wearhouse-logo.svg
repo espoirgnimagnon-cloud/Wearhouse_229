@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" role="img" aria-label="WEARHOUSE_229">
+  <polygon points="15.5,2 32.5,2 44.5,14 44.5,41 39.5,46 8.5,46 3.5,41 3.5,14"
+    fill="#0F1A2B" stroke="#0F1A2B" stroke-width="0.5" stroke-linejoin="round"/>
+  <polygon points="16.5,4.8 31.5,4.8 41.7,15 41.7,39.7 38.2,43.2 9.8,43.2 6.3,39.7 6.3,15"
+    fill="none" stroke="#F5F7FA" stroke-opacity="0.14" stroke-width="0.95" stroke-linejoin="round"/>
+  <circle cx="24" cy="9.9" r="2.6" fill="none" stroke="#A67B52" stroke-width="2.1"/>
+  <polygon points="10.4,19.4 24,14.2 37.6,19.4 36.2,21.45 24,16.85 11.8,21.45" fill="#4E7CE0"/>
+  <path d="M10.4 22.8H16.2L19.2 33.8L24 23.2L28.8 33.8L31.8 22.8H37.6L32.1 39.4H26.1L24 33.4L21.9 39.4H15.9L10.4 22.8Z" fill="#F5F7FA"/>
+</svg>
